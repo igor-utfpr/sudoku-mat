@@ -1,0 +1,225 @@
+:root {
+  --bg-color: #f4f6f9;
+  --surface-color: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-light: #cbd5e1;
+  --border-strong: #1e293b;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --related-bg: #eef2ff;
+  --fixed-bg: #f1f5f9;
+  --error-bg: #fee2e2;
+  --error-text: #dc2626;
+  --success-bg: #dcfce7;
+  --success-text: #15803d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app-header h1 {
+  font-size: 1.35rem;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.controls-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.control-group select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-color);
+  color: var(--text-main);
+  font-size: 0.85rem;
+}
+
+.status-bar {
+  background: var(--surface-color);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  text-align: center;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-bar.error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-color: #fca5a5;
+  font-weight: 600;
+}
+
+.status-bar.success {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: #86efac;
+  font-weight: 600;
+}
+
+/* Grade 9x9 responsiva */
+.sudoku-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--surface-color);
+  border: 3px solid var(--border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1rem, 4.5vw, 1.4rem);
+  font-weight: 600;
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+/* Bordas espessas para delimitar as divisões 3x3 */
+.cell[data-col="2"],
+.cell[data-col="5"] {
+  border-right: 2.5px solid var(--border-strong);
+}
+
+.cell[data-col="8"] {
+  border-right: none;
+}
+
+.cell[data-row="2"],
+.cell[data-row="5"] {
+  border-bottom: 2.5px solid var(--border-strong);
+}
+
+.cell[data-row="8"] {
+  border-bottom: none;
+}
+
+/* Estados das células */
+.cell.fixed {
+  background-color: var(--fixed-bg);
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.cell.user-value {
+  color: var(--accent);
+}
+
+.cell.related {
+  background-color: var(--related-bg);
+}
+
+.cell.selected {
+  background-color: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.cell.conflict {
+  background-color: var(--error-bg) !important;
+  color: var(--error-text) !important;
+}
+
+/* Teclado virtual */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.key-btn {
+  padding: 12px 4px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--surface-color);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.key-btn:active {
+  transform: scale(0.96);
+  background: var(--accent-soft);
+}
+
+.key-btn.erase {
+  font-size: 0.85rem;
+  color: var(--error-text);
+  border-color: #fecaca;
+}
+
+/* Botões de ação */
+.actions-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.btn {
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.btn.secondary {
+  background: #e2e8f0;
+  color: var(--text-main);
+}

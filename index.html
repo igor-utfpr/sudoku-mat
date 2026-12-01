@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sudoku 9x9 - Base Matemática Discreta</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-container">
+    <header class="app-header">
+      <h1>Sudoku Discreto 9×9</h1>
+      <div class="controls-row">
+        <label class="control-group">
+          <span>Modelo de Símbolos:</span>
+          <select id="symbol-model">
+            <option value="numbers">Clássico (1 – 9)</option>
+            <option value="roman">Romanos (I – IX)</option>
+            <option value="greek">Letras Gregas (α – ι)</option>
+            <option value="elements">Temático: Elementos</option>
+          </select>
+        </label>
+
+        <label class="control-group">
+          <span>Preenchimento Inicial:</span>
+          <select id="difficulty">
+            <option value="30">Fácil (51 fixos)</option>
+            <option value="45" selected>Médio (36 fixos)</option>
+            <option value="54">Difícil (27 fixos)</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div id="status-bar" class="status-bar">
+      Selecione uma célula vazia e escolha um símbolo abaixo.
+    </div>
+
+    <!-- Tabuleiro 9x9 gerado via JavaScript -->
+    <section id="sudoku-board" class="sudoku-board" aria-label="Tabuleiro de Sudoku 9 por 9"></section>
+
+    <!-- Teclado virtual de entrada -->
+    <section id="keypad" class="keypad" aria-label="Teclado de símbolos"></section>
+
+    <!-- Ações de controle e teste -->
+    <footer class="actions-bar">
+      <button id="btn-new" type="button" class="btn primary">Novo Tabuleiro</button>
+      <button id="btn-check" type="button" class="btn">Verificar Regras</button>
+      <button id="btn-solve" type="button" class="btn secondary">Auto-Preencher</button>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
