@@ -251,7 +251,12 @@ body {
   color: #ffffff;
   border-color: var(--accent);
 }
-
+/* Cor do botão "Verificar Regras" apenas no modo escuro */
+[data-theme="dark"] #btn-check:not(.check-ok):not(.check-error):not(.check-complete) {
+  background-color: #334155;
+  color: #f8fafc;
+  border-color: #475569;
+}
 .btn.secondary {
   background: var(--border-light);
   color: var(--text-main);
