@@ -339,6 +339,27 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/**
+ * 5. CONTROLE DE TEMA (CLARO / ESCURO)
+ */
+const themeBtnEl = document.getElementById("btn-theme");
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  themeBtnEl.textContent = theme === "dark" ? "☀️ Claro" : "🌙 Escuro";
+  localStorage.setItem("sudoku-theme", theme);
+}
+
+themeBtnEl.addEventListener("click", () => {
+  const currentTheme = document.documentElement.getAttribute("data-theme");
+  applyTheme(currentTheme === "dark" ? "light" : "dark");
+});
+
+// Carrega preferência salva ou segue a configuração do sistema
+const savedTheme = localStorage.getItem("sudoku-theme");
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
 // Inicialização
 renderKeypad();
 generateNewGame(Number(difficultySelectEl.value));
