@@ -8,7 +8,9 @@
   --accent: #2563eb;
   --accent-soft: #dbeafe;
   --related-bg: #eef2ff;
-  --fixed-bg: #f1f5f9;
+  --fixed-bg: #e2e8f0;
+  --solved-text: #0d9488;
+  --solved-bg: #f0fdfa;
   --error-bg: #fee2e2;
   --error-text: #dc2626;
   --success-bg: #dcfce7;
@@ -26,6 +28,8 @@
   --accent-soft: #1e3a8a;
   --related-bg: #172554;
   --fixed-bg: #0b1120;
+  --solved-text: #2dd4bf;
+  --solved-bg: #042f2e;
   --error-bg: #450a0a;
   --error-text: #f87171;
   --success-bg: #052e16;
@@ -46,26 +50,26 @@ body {
   display: flex;
   justify-content: center;
   min-height: 100vh;
-  padding: 16px;
+  padding: 14px;
 }
 
 .app-container {
   width: 100%;
-  max-width: 480px;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .header-top h1 {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
 }
 
 .theme-toggle {
@@ -81,7 +85,7 @@ body {
 
 .controls-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.15fr;
   gap: 10px;
 }
 
@@ -89,28 +93,78 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
-.control-group select {
-  padding: 8px;
+.control-group select,
+.control-group input[type="number"] {
+  padding: 7px 8px;
   border-radius: 8px;
   border: 1px solid var(--border-light);
   background: var(--surface-color);
   color: var(--text-main);
   font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.clue-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clue-inputs input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.clue-inputs input[type="number"] {
+  width: 58px;
+  text-align: center;
+}
+
+/* Painel de métricas */
+.metrics-bar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.metric-item strong {
+  font-size: 0.82rem;
+  color: var(--text-main);
 }
 
 .status-bar {
   background: var(--surface-color);
   border: 1px solid var(--border-light);
   border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 0.85rem;
+  padding: 8px 10px;
+  font-size: 0.82rem;
   text-align: center;
-  min-height: 42px;
+  min-height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,10 +184,11 @@ body {
   font-weight: 600;
 }
 
-/* Grade 9x9 responsiva */
+/* Grade 9x9 responsiva com 9 linhas e 9 colunas estritamente iguais */
 .sudoku-board {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
   width: 100%;
   aspect-ratio: 1 / 1;
   background: var(--surface-color);
@@ -147,7 +202,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1rem, 4.5vw, 1.4rem);
+  min-width: 0;
+  min-height: 0;
+  line-height: 1;
+  font-size: clamp(1rem, 4.4vw, 1.35rem);
   font-weight: 600;
   border-right: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
@@ -155,10 +213,10 @@ body {
   transition: background-color 0.12s ease;
 }
 
-/* Bordas espessas para delimitar as divisões 3x3 */
+/* Bordas em pixels inteiros (3px) evitam falhas visuais de subpixel */
 .cell[data-col="2"],
 .cell[data-col="5"] {
-  border-right: 2.5px solid var(--border-strong);
+  border-right: 3px solid var(--border-strong);
 }
 
 .cell[data-col="8"] {
@@ -167,22 +225,28 @@ body {
 
 .cell[data-row="2"],
 .cell[data-row="5"] {
-  border-bottom: 2.5px solid var(--border-strong);
+  border-bottom: 3px solid var(--border-strong);
 }
 
 .cell[data-row="8"] {
   border-bottom: none;
 }
-
-/* Estados das células */
+/* Distinção visual entre pistas, algoritmo e entrada manual */
 .cell.fixed {
   background-color: var(--fixed-bg);
   color: var(--text-main);
+  font-weight: 800;
+}
+
+.cell.solved-value {
+  background-color: var(--solved-bg);
+  color: var(--solved-text);
   font-weight: 700;
 }
 
 .cell.user-value {
   color: var(--accent);
+  font-weight: 700;
 }
 
 .cell.related {
@@ -200,16 +264,43 @@ body {
   color: var(--error-text) !important;
 }
 
+/* Legenda */
+.legend-bar {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.legend-bar span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--border-light);
+}
+
+.fixed-dot { background-color: var(--fixed-bg); }
+.algo-dot  { background-color: var(--solved-text); }
+.user-dot  { background-color: var(--accent); }
+
 /* Teclado virtual */
 .keypad {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .key-btn {
-  padding: 12px 4px;
-  font-size: 1.1rem;
+  padding: 10px 4px;
+  font-size: 1.05rem;
   font-weight: 700;
   border: 1px solid var(--border-light);
   border-radius: 8px;
@@ -224,7 +315,7 @@ body {
 }
 
 .key-btn.erase {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--error-text);
   border-color: #fecaca;
 }
@@ -237,13 +328,15 @@ body {
 }
 
 .btn {
-  padding: 10px 8px;
+  padding: 10px 6px;
   border-radius: 8px;
   border: 1px solid var(--border-light);
   background: var(--surface-color);
-  font-size: 0.85rem;
+  color: var(--text-main);
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn.primary {
@@ -251,13 +344,35 @@ body {
   color: #ffffff;
   border-color: var(--accent);
 }
-/* Cor do botão "Verificar Regras" apenas no modo escuro */
+
+.btn.accent-solve {
+  background: var(--solved-text);
+  color: #ffffff;
+  border-color: var(--solved-text);
+}
+
+/* Cor do botão "Verificar Regras" no modo escuro */
 [data-theme="dark"] #btn-check:not(.check-ok):not(.check-error):not(.check-complete) {
   background-color: #334155;
   color: #f8fafc;
   border-color: #475569;
 }
-.btn.secondary {
-  background: var(--border-light);
-  color: var(--text-main);
+
+/* Estados visuais do botão Verificar Regras */
+.btn.check-ok {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn.check-error {
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  border-color: var(--error-text);
+}
+
+.btn.check-complete {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-text);
 }
