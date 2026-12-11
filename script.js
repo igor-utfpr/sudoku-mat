@@ -850,10 +850,11 @@ function renderKeypad() {
   const eraseBtn = document.createElement("button");
   eraseBtn.type = "button";
   eraseBtn.className = "key-btn erase";
-  eraseBtn.textContent = "Apagar";
+  eraseBtn.textContent = "⌫";
+  eraseBtn.title = "Apagar vértice";
+  eraseBtn.setAttribute("aria-label", "Apagar vértice");
   eraseBtn.addEventListener("click", () => handleInput(0));
   keypadEl.appendChild(eraseBtn);
-}
 
 function handleInput(color) {
   if (animationController.running) return;
