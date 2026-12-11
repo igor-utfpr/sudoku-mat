@@ -158,22 +158,43 @@ function shuffleArray(arr) {
 
 function selectMRVVertex(colors) {
   let bestVertex = -1;
-  let bestCandidates = null;
+  let minRemaining = 10;
 
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     if (colors[v] === 0) {
-      const candidates = getAvailableColors(colors, v);
-      if (candidates.length === 0) {
+      let usedMask = 0;
+      const neighbors = ADJACENCY_LIST[v];
+      for (let i = 0; i < neighbors.length; i++) {
+        const c = colors[neighbors[i]];
+        if (c !== 0) usedMask |= (1 << c);
+      }
+
+      let remaining = 0;
+      for (let c = 1; c <= 9; c++) {
+        if ((usedMask & (1 << c)) === 0) remaining++;
+      }
+
+      if (remaining === 0) {
         return { deadEnd: true, vertex: v, candidates: [] };
       }
-      if (!bestCandidates || candidates.length < bestCandidates.length) {
+
+      if (remaining < minRemaining) {
+        minRemaining = remaining;
         bestVertex = v;
-        bestCandidates = candidates;
-        if (candidates.length === 1) break;
+        if (remaining === 1) break;
       }
     }
   }
-  return { deadEnd: false, vertex: bestVertex, candidates: bestCandidates };
+
+  if (bestVertex === -1) {
+    return { deadEnd: false, vertex: -1, candidates: null };
+  }
+
+  return {
+    deadEnd: false,
+    vertex: bestVertex,
+    candidates: getAvailableColors(colors, bestVertex)
+  };
 }
 
 function selectDSATURVertex(colors) {
@@ -332,7 +353,8 @@ function runAlgorithmBenchmark() {
   }
 
   compareTbodyEl.innerHTML = "";
-  const BENCHMARK_RUNS = 30;
+  const MIN_WINDOW_MS = 30;
+  const MAX_RUNS = 300;
 
   for (const algo of algorithms) {
     let solved = false;
@@ -340,13 +362,15 @@ function runAlgorithmBenchmark() {
     let runsExecuted = 0;
 
     const t0 = performance.now();
-    for (let run = 0; run < BENCHMARK_RUNS; run++) {
+    while (runsExecuted < MAX_RUNS) {
       const testGrid = [...basePistas];
       const stats = { attempts: 0, aborted: false };
       solved = colorGraph(testGrid, algo.id, false, stats, 200000);
       lastStats = stats;
       runsExecuted++;
-      if (stats.aborted) break;
+      if (stats.aborted || (performance.now() - t0 >= MIN_WINDOW_MS && runsExecuted >= 30)) {
+        break;
+      }
     }
     const totalElapsed = performance.now() - t0;
     const avgMs = (totalElapsed / runsExecuted).toFixed(3);
