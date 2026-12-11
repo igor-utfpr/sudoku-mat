@@ -104,15 +104,19 @@ function isColorValid(colors, vertex, color) {
 }
 
 function getAvailableColors(colors, vertex) {
-  const used = new Set();
-  for (const neighbor of ADJACENCY_LIST[vertex]) {
-    if (colors[neighbor] !== 0) {
-      used.add(colors[neighbor]);
+  let usedMask = 0;
+  const neighbors = ADJACENCY_LIST[vertex];
+  for (let i = 0; i < neighbors.length; i++) {
+    const c = colors[neighbors[i]];
+    if (c !== 0) {
+      usedMask |= (1 << c);
     }
   }
   const available = [];
   for (let c = 1; c <= 9; c++) {
-    if (!used.has(c)) available.push(c);
+    if ((usedMask & (1 << c)) === 0) {
+      available.push(c);
+    }
   }
   return available;
 }
@@ -172,27 +176,32 @@ function selectMRVVertex(colors) {
   return { deadEnd: false, vertex: bestVertex, candidates: bestCandidates };
 }
 
-// Estratégia 2: DSATUR (Degree of Saturation - Brélaz)
+// Estratégia 2: DSATUR (Degree of Saturation - Brélaz) sem alocação de memória
 function selectDSATURVertex(colors) {
   let bestVertex = -1;
-  let bestCandidates = null;
   let maxSatDegree = -1;
   let maxUncoloredDegree = -1;
 
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     if (colors[v] === 0) {
-      const distinctNeighborColors = new Set();
+      let usedMask = 0;
+      let satDegree = 0;
       let uncoloredNeighbors = 0;
+      const neighbors = ADJACENCY_LIST[v];
 
-      for (const nb of ADJACENCY_LIST[v]) {
-        if (colors[nb] !== 0) {
-          distinctNeighborColors.add(colors[nb]);
+      for (let i = 0; i < neighbors.length; i++) {
+        const c = colors[neighbors[i]];
+        if (c !== 0) {
+          const bit = 1 << c;
+          if ((usedMask & bit) === 0) {
+            usedMask |= bit;
+            satDegree++;
+          }
         } else {
           uncoloredNeighbors++;
         }
       }
 
-      const satDegree = distinctNeighborColors.size;
       if (satDegree === 9) {
         return { deadEnd: true, vertex: v, candidates: [] };
       }
@@ -212,7 +221,7 @@ function selectDSATURVertex(colors) {
     return { deadEnd: false, vertex: -1, candidates: null };
   }
 
-  bestCandidates = getAvailableColors(colors, bestVertex);
+  const bestCandidates = getAvailableColors(colors, bestVertex);
   return { deadEnd: false, vertex: bestVertex, candidates: bestCandidates };
 }
 
@@ -319,33 +328,50 @@ function runAlgorithmBenchmark() {
     { id: "sequential", name: "Sequencial" }
   ];
 
+  // Aquecimento (warm-up) do motor JIT antes de iniciar o cronômetro
+  for (const algo of algorithms) {
+    const warmGrid = [...basePistas];
+    colorGraph(warmGrid, algo.id, false, { attempts: 0, aborted: false }, 50000);
+  }
+
   compareTbodyEl.innerHTML = "";
+  const BENCHMARK_RUNS = 30;
 
   for (const algo of algorithms) {
-    const testGrid = [...basePistas];
-    const stats = { attempts: 0, aborted: false };
+    let solved = false;
+    let lastStats = { attempts: 0, aborted: false };
+    let runsExecuted = 0;
+
     const t0 = performance.now();
-    const solved = colorGraph(testGrid, algo.id, false, stats, 200000);
-    const elapsed = (performance.now() - t0).toFixed(2);
+    for (let run = 0; run < BENCHMARK_RUNS; run++) {
+      const testGrid = [...basePistas];
+      const stats = { attempts: 0, aborted: false };
+      solved = colorGraph(testGrid, algo.id, false, stats, 200000);
+      lastStats = stats;
+      runsExecuted++;
+      if (stats.aborted) break;
+    }
+    const totalElapsed = performance.now() - t0;
+    const avgMs = (totalElapsed / runsExecuted).toFixed(3);
 
     const tr = document.createElement("tr");
     const statusText = solved
       ? "Resolvido"
-      : stats.aborted
+      : lastStats.aborted
         ? "Limite (>200k)"
         : "Falhou";
 
     tr.innerHTML = `
       <td><strong>${algo.name}</strong></td>
-      <td>${elapsed} ms</td>
-      <td>${stats.attempts.toLocaleString("pt-BR")}</td>
+      <td>${avgMs} ms</td>
+      <td>${lastStats.attempts.toLocaleString("pt-BR")}</td>
       <td>${statusText}</td>
     `;
     compareTbodyEl.appendChild(tr);
   }
 
   comparePanelEl.classList.remove("hidden");
-  setStatus("Comparação concluída entre MRV, DSATUR e Sequencial sobre as pistas iniciais.", "neutral");
+  setStatus(`Comparação concluída (média de até ${BENCHMARK_RUNS} execuções por algoritmo).`, "neutral");
 }
 
 /**
