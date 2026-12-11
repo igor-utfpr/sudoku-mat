@@ -1,46 +1,37 @@
-# sudoku-mat
-A Sudoku game developed for the Discrete Mathematics course within the Data Science and AI program at the Federal University of Technology – Paraná (UTFPR)
+# Sudoku 9×9 • Coloração de Grafos
 
-# Sudoku Discreto 9×9
+Aplicação web e mobile (Android `.apk`) desenvolvida como projeto final da disciplina de **Matemática Discreta**, modelando a geração e resolução do Sudoku $9 \times 9$ como um problema formal de **Coloração Própria de Vértices** em Teoria dos Grafos.
 
-Projeto final desenvolvido para a disciplina de **Matemática Discreta**, consistindo em um jogo de Sudoku temático multiplataforma (Web e Android `.apk`) acompanhado de fundamentação matemática formal.
+🔗 **Acesso Online (Web & Mobile):** [https://igor-utfpr.github.io/sudoku-mat/](https://igor-utfpr.github.io/sudoku-mat/)
 
-> **Status do Projeto:** `v0.1` — Motor lógico, validação de restrições e modelos de símbolos implementados.
-
----
-
-## Sobre o Projeto
-
-O objetivo deste trabalho é aplicar conceitos fundamentais de Matemática Discreta na construção de um software funcional, separando a **camada matemática** (operações sobre matrizes e restrições combinatórias) da **camada de apresentação** (interface responsiva e temática).
-
-A aplicação foi arquitetada para funcionar **100% offline**, sem dependências de bibliotecas externas, facilitando tanto a execução direta em navegadores quanto o empacotamento nativo para Android (`.apk`).
+> **Versão:** `v1.0` — Motor de grafo $G=(V,E)$, seletor de 17 a 81 pistas, heurística MRV, animação passo a passo e 6 temas visuais.
 
 ---
 
-## Fundamentação Matemática Aplicada
+## Fundamentação Matemática
 
-* **Teoria dos Grafos (Coloração de Vértices):** O tabuleiro $9 \times 9$ é modelado como um grafo simples não-direcionado $G = (V, E)$ com $\vert{}V\vert{} = 81$ vértices. Cada vértice possui grau $d(v) = 20$ (conectado a 8 células na mesma linha, 8 na mesma coluna e 4 restantes na mesma subgrade $3 \times 3$). Resolver o jogo equivale a encontrar uma **9-coloração própria** para $G$.
-* **Funções e Bijeções:** O motor interno opera estritamente sobre o conjunto numérico $S = \{1, 2, 3, 4, 5, 6, 7, 8, 9\}$. A personalização visual é tratada como uma função bijetora $f: S \rightarrow T$, permitindo alternar conjuntos de símbolos sem alterar a lógica do tabuleiro.
-* **Algoritmo de Backtracking:** A geração de tabuleiros válidos utiliza busca em profundidade com retrocesso (*backtracking*) e poda imediata sempre que uma restrição de linha, coluna ou subgrade é violada.
-
----
-
-## Funcionalidades (`v0.1`)
-
-* **Gerador Dinâmico:** Criação automática de tabuleiros completos e remoção controlada de células conforme o nível de dificuldade:
-  * *Fácil:* 51 pistas fixas (30 vazias)
-  * *Médio:* 36 pistas fixas (45 vazias)
-  * *Difícil:* 27 pistas fixas (54 vazias)
-* **Validação em Tempo Real:** Destaque visual dos 20 vizinhos da célula selecionada e alerta imediato em caso de conflito na linha, coluna ou divisão $3 \times 3$.
-* **Modelos de Símbolos Intercambiáveis:** Alternância instantânea entre Números (`1–9`), Algarismos Romanos (`I–IX`), Letras Gregas (`α–ι`) e Elementos (`🔥–🌙`).
-* **Interface Mobile-First:** Layout responsivo construído com `CSS Grid` e teclado virtual integrado.
+* **Modelagem em Grafo $G = (V, E)$:** Cada célula da grade $9 \times 9$ corresponde a um vértice ($\vert{}V\vert{} = 81$). Dois vértices são conectados por uma aresta sempre que compartilham a mesma linha, a mesma coluna ou a mesma região $3 \times 3$, resultando em um grafo regular de grau $d(v) = 20$ para todo $v \in V$.
+* **9-Coloração Própria:** O conjunto de valores $\{1, 2, \dots, 9\}$ representa as 9 cores disponíveis, enquanto o valor `0` indica um vértice ainda não colorido. As pistas iniciais atuam como vértices pré-coloridos imutáveis.
+* **Limite Mínimo de 17 Pistas:** Conforme demonstrado computacionalmente na literatura (McGuire et al., 2012), $17$ é o número mínimo de vértices pré-coloridos necessário para que um Sudoku $9 \times 9$ admita solução única. O simulador permite configurar qualquer valor inteiro $K \in [17, 81]$.
+* **Algoritmo de Backtracking com Heurística MRV:** Para colorir os $81 - K$ vértices vazios, o algoritmo utiliza busca em profundidade com retrocesso (*backtracking*) combinada à heurística *Minimum Remaining Values* (MRV), escolhendo sempre o vértice não colorido com menor número de cores válidas disponíveis para podar ramos inviáveis rapidamente.
 
 ---
 
-## Estrutura de Arquivos
+## Funcionalidades
+
+* **Configuração de Pistas ($17$ a $81$):** Controle deslizante e campo numérico sincronizados para definir exatamente quantos vértices iniciam pré-coloridos.
+* **Coloração Instantânea e Métricas:** Execução do algoritmo MRV em tempo real com medição de desempenho em milissegundos (`ms`) e contagem total de tentativas (*backtracks*).
+* **Visualização Passo a Passo:** Modo animado com três velocidades (**Lento**, **Normal** e **Rápido**) que destaca em âmbar o vértice em teste e sinaliza em vermelho os retrocessos do algoritmo.
+* **6 Modelos Temáticos (Bijeção de Cores):** Alternância instantânea entre *Clássico (1–9)*, *Elementos*, *Sistema Solar*, *Geométrico*, *Romanos* e *Letras Gregas* sem alterar o estado lógico do grafo.
+* **Modo Manual e Auditoria de Regras:** Permite ao usuário preencher células manualmente, destaca os 20 vizinhos do vértice selecionado e verifica violações de adjacência.
+* **Tema Claro e Escuro:** Interface responsiva (`CSS Grid`) com alternância de tema persistida localmente e funcionamento **100% offline**.
+
+---
+
+## Estrutura do Projeto
 
 ```text
-├── index.html   # Estrutura semântica da interface e controles
-├── style.css    # Estilização responsiva, grade 9x9 e estados visuais
-├── script.js    # Motor lógico, backtracking, validação e mapeamento de símbolos
-└── README.md    # Documentação do repositório
+├── index.html   # Interface semântica, controles de grafo, métricas e teclado virtual
+├── style.css    # Layout responsivo 9x9, paletas claro/escuro e estados visuais dos vértices
+├── script.js    # Lista de adjacência (81 vértices), backtracking MRV, animação e temas
+└── README.md    # Documentação técnica do repositório
