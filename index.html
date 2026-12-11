@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sudoku com Coloração de Grafos</title>
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
   <div class="dashboard-shell">
@@ -42,31 +42,48 @@
 
       <nav class="sidebar-nav" aria-label="Seções do sistema">
         <button type="button" class="nav-item active" data-page="play">
-          <span class="nav-icon">🏠</span>
-          <span class="nav-label">Jogar</span>
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span class="nav-label">Simulador</span>
         </button>
+
         <button type="button" class="nav-item" data-page="about">
-          <span class="nav-icon">ℹ️</span>
-          <span class="nav-label">Sobre o Projeto</span>
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span class="nav-label">Fundamentação</span>
         </button>
+
         <button type="button" class="nav-item" data-page="how">
-          <span class="nav-icon">❓</span>
-          <span class="nav-label">Como Funciona?</span>
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span class="nav-label">Metodologia</span>
         </button>
+
         <button type="button" class="nav-item" data-page="stats">
-          <span class="nav-icon">📊</span>
-          <span class="nav-label">Estatísticas</span>
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span class="nav-label">Desempenho</span>
         </button>
+
         <button type="button" class="nav-item" data-page="settings">
-          <span class="nav-icon">⚙️</span>
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
           <span class="nav-label">Configurações</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="academic-cap" aria-hidden="true">🎓</div>
-        <strong>Projeto Acadêmico</strong>
-        <span>Grafos e Coloração</span>
+        <strong>Matemática Discreta</strong>
+        <span>Teoria dos Grafos • 2026</span>
       </div>
     </aside>
 
@@ -76,21 +93,21 @@
       <header class="page-header">
         <div class="header-titles">
           <h1>Sudoku com Coloração de Grafos</h1>
-          <p>Resolva o Sudoku e descubra a coloração própria do grafo G = (V, E)!</p>
+          <p>Modelagem computacional de 9-coloração própria sobre o grafo 20-regular G = (V, E)</p>
         </div>
 
         <div class="header-badges">
           <button id="btn-theme" type="button" class="pill-btn" aria-label="Alternar tema">
-            🌙 Escuro
+            Tema Escuro
           </button>
           <div class="user-pill">
-            <span>👤 Aluno(a)</span>
+            <span>Projeto Acadêmico</span>
           </div>
         </div>
       </header>
 
       <!-- =========================================================
-           PÁGINA 1: JOGAR (DASHBOARD PRINCIPAL)
+           PÁGINA 1: SIMULADOR (DASHBOARD PRINCIPAL)
            ========================================================= -->
       <section id="page-play" class="page-view active">
         <div class="play-grid">
@@ -98,11 +115,10 @@
           <article class="card board-card">
             <div class="card-header-dark">
               <div class="card-title-group">
-                <span class="header-icon">▦</span>
-                <h2>Tabuleiro de Sudoku</h2>
+                <h2>Tabuleiro de Sudoku (9×9)</h2>
               </div>
               <div class="header-meta">
-                <span>⏱️ Tempo: <strong id="metric-time">0.00 ms</strong></span>
+                <span>Tempo: <strong id="metric-time">0.00 ms</strong></span>
               </div>
             </div>
 
@@ -122,7 +138,7 @@
                 </select>
               </div>
 
-              <button id="btn-new" type="button" class="mini-action-btn primary">↻ Gerar</button>
+              <button id="btn-new" type="button" class="mini-action-btn primary">Gerar</button>
             </div>
 
             <!-- Grade 9x9 -->
@@ -132,18 +148,18 @@
 
             <!-- Barra de Status -->
             <div id="status-bar" class="status-bar">
-              Selecione uma célula vazia e escolha uma cor abaixo.
+              Selecione um vértice vazio e atribua uma das 9 classes de cor.
             </div>
 
-            <!-- Teclado de 9 Símbolos (Linha única como no layout) -->
+            <!-- Teclado de 9 Símbolos -->
             <div id="keypad" class="keypad-row" aria-label="Teclado de 9 cores"></div>
 
             <!-- Botões de Ação Inferiores -->
             <div class="board-actions">
-              <button id="btn-erase" type="button" class="action-btn neutral">✎ Apagar</button>
-              <button id="btn-clear" type="button" class="action-btn neutral">⌫ Limpar</button>
-              <button id="btn-solve" type="button" class="action-btn teal">✨ Colorir</button>
-              <button id="btn-check" type="button" class="action-btn blue">✓ Verificar</button>
+              <button id="btn-erase" type="button" class="action-btn neutral">Apagar</button>
+              <button id="btn-clear" type="button" class="action-btn neutral">Limpar</button>
+              <button id="btn-solve" type="button" class="action-btn teal">Colorir</button>
+              <button id="btn-check" type="button" class="action-btn blue">Verificar</button>
             </div>
           </article>
 
@@ -153,12 +169,11 @@
             <article class="card graph-card">
               <div class="card-header-dark">
                 <div class="card-title-group">
-                  <span class="header-icon">🕸️</span>
                   <h2>Grafo da Coloração</h2>
                 </div>
                 <div class="graph-mode-switch">
-                  <button id="gmode-local" type="button" class="gmode-btn active">Local</button>
-                  <button id="gmode-full" type="button" class="gmode-btn">81 Nós</button>
+                  <button id="gmode-local" type="button" class="gmode-btn active">Subgrafo</button>
+                  <button id="gmode-full" type="button" class="gmode-btn">81 Vértices</button>
                 </div>
               </div>
 
@@ -173,14 +188,14 @@
                 <!-- Painel Lateral Direito: Cores Utilizadas + Status -->
                 <div class="colors-sidebar">
                   <div class="colors-box">
-                    <h3>Cores Utilizadas</h3>
+                    <h3>Classes de Cor</h3>
                     <ul id="colors-legend-list" class="colors-list"></ul>
                   </div>
 
                   <div id="graph-validity-box" class="validity-badge valid">
-                    <span class="validity-icon">✓</span>
+                    <span class="validity-icon">OK</span>
                     <div>
-                      <strong id="validity-title">Coloração válida!</strong>
+                      <strong id="validity-title">Coloração válida</strong>
                       <span id="validity-sub">Cores usadas: 9 de 9</span>
                     </div>
                   </div>
@@ -191,12 +206,11 @@
             <!-- Cartão Inferior Direito: Sobre o Projeto & Controles de Execução -->
             <article class="card info-card">
               <div class="info-header">
-                <span class="bulb-icon">💡</span>
-                <h3>Sobre o Projeto &amp; Métricas</h3>
+                <h3>Propriedades Estruturais &amp; Métricas</h3>
               </div>
 
               <p class="info-text">
-                Cada célula representa um vértice de <strong>G = (V, E)</strong> (|V| = 81, grau 20). As regras garantem que vértices adjacentes não compartilhem a mesma cor.
+                Cada célula corresponde a um vértice de <strong>G = (V, E)</strong> (|V| = 81, |E| = 810, grau regular 20). Vértices adjacentes não podem compartilhar a mesma cor.
               </p>
 
               <!-- Métricas em tempo real -->
@@ -215,18 +229,18 @@
                 </div>
               </div>
 
-              <!-- Box Objetivo + Botão Animar Passo a Passo -->
+              <!-- Box Visualização Passo a Passo -->
               <div class="objective-box">
                 <div class="obj-text">
-                  <strong>📊 Objetivo &amp; Visualização</strong>
-                  <span>Encontrar uma 9-coloração própria válida ou assistir à poda em tempo real:</span>
+                  <strong>Rastreamento de Backtracking</strong>
+                  <span>Execute a coloração passo a passo para observar a seleção de vértices e podas:</span>
                 </div>
                 <div class="anim-controls">
-                  <button id="btn-animate" type="button" class="anim-btn">▶ Animar Passo a Passo</button>
+                  <button id="btn-animate" type="button" class="anim-btn">Animar Passo a Passo</button>
                   <select id="anim-speed" aria-label="Velocidade da animação">
-                    <option value="120">Lento</option>
-                    <option value="35" selected>Normal</option>
-                    <option value="5">Rápido</option>
+                    <option value="120">Velocidade: Lenta</option>
+                    <option value="35" selected>Velocidade: Normal</option>
+                    <option value="5">Velocidade: Rápida</option>
                   </select>
                 </div>
               </div>
@@ -236,14 +250,13 @@
       </section>
 
       <!-- =========================================================
-           PÁGINA 2: SOBRE O PROJETO
+           PÁGINA 2: FUNDAMENTAÇÃO TEÓRICA
            ========================================================= -->
       <section id="page-about" class="page-view hidden">
         <article class="card full-page-card">
           <div class="card-header-dark">
             <div class="card-title-group">
-              <span class="header-icon">ℹ️</span>
-              <h2>Fundamentação Matemática • Matemática Discreta</h2>
+              <h2>Fundamentação Matemática — Teoria dos Grafos e Combinatória</h2>
             </div>
           </div>
           <div class="full-page-body">
@@ -262,7 +275,7 @@
               </div>
               <div class="theory-block">
                 <h3>4. Heurísticas de Coloração</h3>
-                <p>O motor implementa busca em profundidade com retrocesso (<em>Backtracking</em>) combinada às heurísticas <strong>MRV</strong> (<em>Minimum Remaining Values</em>) e <strong>DSATUR</strong> (<em>Degree of Saturation</em>), além de uma busca <strong>Sequencial</strong> para comparação de desempenho.</p>
+                <p>O motor implementa busca em profundidade com retrocesso (<em>Backtracking</em>) combinada às heurísticas <strong>MRV</strong> (<em>Minimum Remaining Values</em>) e <strong>DSATUR</strong> (<em>Degree of Saturation</em>), além de uma busca <strong>Sequencial</strong> para comparação empírica.</p>
               </div>
             </div>
           </div>
@@ -270,33 +283,32 @@
       </section>
 
       <!-- =========================================================
-           PÁGINA 3: COMO FUNCIONA?
+           PÁGINA 3: METODOLOGIA E USO
            ========================================================= -->
       <section id="page-how" class="page-view hidden">
         <article class="card full-page-card">
           <div class="card-header-dark">
             <div class="card-title-group">
-              <span class="header-icon">❓</span>
-              <h2>Guia de Uso do Simulador</h2>
+              <h2>Metodologia de Uso do Simulador</h2>
             </div>
           </div>
           <div class="full-page-body">
             <div class="theory-grid">
               <div class="theory-block">
-                <h3>1. Gerar Instância (17 a 81 Pistas)</h3>
-                <p>Ajuste o controle deslizante ou digite o número de pistas iniciais (entre 17 e 81) e clique em <strong>↻ Gerar</strong>. Os vértices não preenchidos recebem internamente o valor 0.</p>
+                <h3>1. Geração de Instâncias (17 a 81 Pistas)</h3>
+                <p>Ajuste o controle deslizante ou informe o número exato de pistas iniciais (entre 17 e 81) e acione <strong>Gerar</strong>. Os vértices não preenchidos recebem internamente o estado neutro 0.</p>
               </div>
               <div class="theory-block">
-                <h3>2. Preenchimento Manual e Auditoria</h3>
-                <p>Clique em qualquer célula vazia e escolha uma das 9 cores na barra inferior (ou use as teclas 1–9 do teclado). Clique em <strong>✓ Verificar</strong> para validar as adjacências e conferir a unicidade da solução.</p>
+                <h3>2. Atribuição Manual e Auditoria</h3>
+                <p>Selecione qualquer vértice vazio e escolha uma das 9 classes de cor na barra inferior (ou utilize as teclas 1–9 do teclado). Acione <strong>Verificar</strong> para validar as adjacências e testar a unicidade da solução.</p>
               </div>
               <div class="theory-block">
-                <h3>3. Coloração Automática e Animação</h3>
-                <p>Escolha a heurística desejada (MRV, DSATUR ou Sequencial) e clique em <strong>✨ Colorir</strong> para resolver instantaneamente com medição em milissegundos, ou em <strong>▶ Animar Passo a Passo</strong> para visualizar cada tentativa e retrocesso.</p>
+                <h3>3. Coloração Automática e Rastreamento</h3>
+                <p>Selecione a heurística desejada (MRV, DSATUR ou Sequencial) e clique em <strong>Colorir</strong> para resolver com medição em milissegundos, ou em <strong>Animar Passo a Passo</strong> para acompanhar cada tentativa e retrocesso.</p>
               </div>
               <div class="theory-block">
-                <h3>4. Inspeção Visual do Grafo</h3>
-                <p>No cartão <strong>Grafo da Coloração</strong>, alterne entre <strong>Local</strong> (mostra o vértice selecionado e seus vizinhos diretos de linha, coluna e bloco) e <strong>81 Nós</strong> (mostra todo o grafo e as 20 arestas incidentes).</p>
+                <h3>4. Inspeção Topológica do Grafo</h3>
+                <p>No painel <strong>Grafo da Coloração</strong>, alterne entre <strong>Subgrafo</strong> (exibe o vértice em foco e vizinhos diretos de linha, coluna e região) e <strong>81 Vértices</strong> (exibe o grafo completo e suas 20 arestas incidentes).</p>
               </div>
             </div>
           </div>
@@ -304,26 +316,25 @@
       </section>
 
       <!-- =========================================================
-           PÁGINA 4: ESTATÍSTICAS E COMPARATIVO
+           PÁGINA 4: DESEMPENHO E BENCHMARK
            ========================================================= -->
       <section id="page-stats" class="page-view hidden">
         <article class="card full-page-card">
           <div class="card-header-dark">
             <div class="card-title-group">
-              <span class="header-icon">📊</span>
-              <h2>Comparativo de Algoritmos &amp; Heurísticas</h2>
+              <h2>Análise Empírica de Algoritmos e Heurísticas</h2>
             </div>
-            <button id="btn-run-benchmark" type="button" class="mini-action-btn primary">↻ Executar Benchmark</button>
+            <button id="btn-run-benchmark" type="button" class="mini-action-btn primary">Executar Benchmark</button>
           </div>
           <div class="full-page-body">
             <p class="bench-desc">
-              Comparação executada sobre exatamente as mesmas pistas iniciais do tabuleiro atual (média de até 300 execuções para precisão em milissegundos):
+              Comparação executada sobre exatamente as mesmas pistas iniciais do tabuleiro atual (média de até 300 execuções consecutivas para estabilidade da medição em milissegundos):
             </p>
             <table class="stats-table">
               <thead>
                 <tr>
                   <th>Algoritmo / Heurística</th>
-                  <th>Estratégia de Seleção</th>
+                  <th>Critério de Seleção de Vértice</th>
                   <th>Tempo Médio</th>
                   <th>Tentativas</th>
                   <th>Status</th>
@@ -342,29 +353,28 @@
         <article class="card full-page-card">
           <div class="card-header-dark">
             <div class="card-title-group">
-              <span class="header-icon">⚙️</span>
-              <h2>Configurações de Tema e Símbolos</h2>
+              <h2>Configurações de Representação e Tema</h2>
             </div>
           </div>
           <div class="full-page-body">
             <div class="settings-grid">
               <div class="setting-box">
-                <label for="symbol-model">Modelo Temático das 9 Cores (Bijeção)</label>
-                <p>Altera a representação visual das 9 cores sem modificar a estrutura lógica do grafo:</p>
+                <label for="symbol-model">Conjunto de Símbolos (Bijeção sobre {1..9})</label>
+                <p>Altera a notação visual das 9 classes de cor preservando o isomorfismo estrutural do grafo:</p>
                 <select id="symbol-model">
-                  <option value="numbers">Clássico (1 – 9)</option>
-                  <option value="elements">Elementos (🔥 – 🌙)</option>
-                  <option value="cosmos">Sistema Solar (☀️ – 🔭)</option>
-                  <option value="shapes">Geométrico (● – ✦)</option>
+                  <option value="numbers">Numérico Clássico (1 – 9)</option>
+                  <option value="colors_notation">Classes de Cor (C₁ – C₉)</option>
+                  <option value="letters">Letras Latinas (A – I)</option>
                   <option value="roman">Algarismos Romanos (I – IX)</option>
-                  <option value="greek">Letras Gregas (α – ι)</option>
+                  <option value="greek">Alfabeto Grego (α – ι)</option>
+                  <option value="logic">Operadores Lógicos (∀ – ¬)</option>
                 </select>
               </div>
 
               <div class="setting-box">
-                <label>Aparência da Interface</label>
-                <p>Alterne entre o tema acadêmico claro e o modo noturno:</p>
-                <button id="btn-theme-settings" type="button" class="action-btn blue">Alternar Modo Claro / Escuro</button>
+                <label>Esquema Cromático da Interface</label>
+                <p>Alterne entre o tema claro e o modo escuro de alto contraste:</p>
+                <button id="btn-theme-settings" type="button" class="action-btn blue">Alternar Tema Claro / Escuro</button>
               </div>
             </div>
           </div>
@@ -373,6 +383,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>
