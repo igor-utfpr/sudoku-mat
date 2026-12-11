@@ -18,12 +18,14 @@
 
       <div class="controls-row">
         <label class="control-group">
-          <span>Símbolos (9 Cores):</span>
+          <span>Tema (9 Cores):</span>
           <select id="symbol-model">
             <option value="numbers">Clássico (1 – 9)</option>
+            <option value="elements">Elementos (🔥 – 🌙)</option>
+            <option value="cosmos">Sistema Solar (☀️ – 🔭)</option>
+            <option value="shapes">Geométrico (● – ✦)</option>
             <option value="roman">Romanos (I – IX)</option>
             <option value="greek">Letras Gregas (α – ι)</option>
-            <option value="elements">Temático: Elementos</option>
           </select>
         </label>
 
@@ -60,11 +62,12 @@
     <!-- Tabuleiro 9x9 (81 vértices) -->
     <section id="sudoku-board" class="sudoku-board" aria-label="Tabuleiro de Sudoku 9 por 9"></section>
 
-    <!-- Legenda de cores das células -->
+    <!-- Legenda visual dos estados dos vértices -->
     <div class="legend-bar">
-      <span><i class="dot fixed-dot"></i> Pista inicial</span>
+      <span><i class="dot fixed-dot"></i> Pista</span>
       <span><i class="dot algo-dot"></i> Algoritmo</span>
       <span><i class="dot user-dot"></i> Manual</span>
+      <span><i class="dot anim-dot"></i> Em teste</span>
     </div>
 
     <!-- Teclado virtual de entrada -->
@@ -76,6 +79,16 @@
       <button id="btn-solve" type="button" class="btn accent-solve">Colorir Grafo</button>
       <button id="btn-check" type="button" class="btn">Verificar Regras</button>
     </footer>
+
+    <!-- Controles da visualização passo a passo -->
+    <section class="animation-bar" aria-label="Animação do algoritmo">
+      <button id="btn-animate" type="button" class="btn btn-anim">▶ Animar Passo a Passo</button>
+      <select id="anim-speed" aria-label="Velocidade da animação">
+        <option value="120">Lento</option>
+        <option value="35" selected>Normal</option>
+        <option value="5">Rápido</option>
+      </select>
+    </section>
   </main>
 
   <script src="script.js"></script>
