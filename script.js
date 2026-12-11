@@ -334,7 +334,7 @@ function checkSolutionUniqueness(baseColors) {
 }
 
 /**
- * 6. COMPARAÇÃO ENTRE OS TRÊS ALGORITMOS (MÉDIA DE 30 EXECUÇÕES)
+ * 6. COMPARAÇÃO ENTRE OS TRÊS ALGORITMOS
  */
 function runAlgorithmBenchmark() {
   stopAnimation();
@@ -637,7 +637,7 @@ function setStatus(message, type = "neutral") {
 
 function resetCheckButton() {
   checkBtnEl.classList.remove("check-ok", "check-error", "check-complete");
-  checkBtnEl.textContent = "Verificar";
+  checkBtnEl.textContent = "✓ Verificar";
 }
 
 function renderActiveView() {
@@ -830,7 +830,7 @@ function renderGraphSVG() {
     const freeText = freeColors.length > 0 ? `{${freeColors.join(",")}}` : "∅";
     graphInspectorEl.textContent = `v${focusVertex} (L${r},C${c}) • Cor: ${colorLabel} • Livres: ${freeText}`;
   } else {
-    graphInspectorEl.textContent = "Toque em um vértice para ver suas 20 arestas.";
+    graphInspectorEl.textContent = "Toque em um vértice para inspecionar suas 20 arestas.";
   }
 }
 
@@ -855,6 +855,7 @@ function renderKeypad() {
   eraseBtn.setAttribute("aria-label", "Apagar vértice");
   eraseBtn.addEventListener("click", () => handleInput(0));
   keypadEl.appendChild(eraseBtn);
+}
 
 function handleInput(color) {
   if (animationController.running) return;
@@ -893,7 +894,7 @@ function checkVictory() {
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     const val = vertexColors[v];
     if (val === 0 || !isColorValid(vertexColors, v, val)) {
-      setStatus("Válido até aqui! Continue ou clique em Colorir.", "neutral");
+      setStatus("Válido até aqui! Continue ou clique em Colorir Grafo.", "neutral");
       return false;
     }
   }
@@ -901,7 +902,7 @@ function checkVictory() {
   return true;
 }
 
-// Alternância de abas (Grade vs Grafo)
+// Alternância de abas (Tabuleiro vs Grafo)
 tabGridEl.addEventListener("click", () => {
   currentView = "grid";
   tabGridEl.classList.add("active");
