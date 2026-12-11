@@ -4,126 +4,135 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sudoku 9x9 - Coloração de Grafos</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <main class="app-container">
+    <!-- Cabeçalho e Controles Superiores -->
     <header class="app-header">
       <div class="header-top">
-        <h1>Sudoku • Coloração de Grafos</h1>
+        <h1>Sudoku • Grafos</h1>
+        <nav class="view-tabs" aria-label="Modo de visualização">
+          <button id="tab-grid" type="button" class="view-tab active">▦ Grade</button>
+          <button id="tab-graph" type="button" class="view-tab">🕸️ Grafo</button>
+        </nav>
         <button id="btn-theme" type="button" class="theme-toggle" aria-label="Alternar tema">
           🌙 Escuro
         </button>
       </div>
 
-      <div class="controls-row">
+      <div class="controls-grid">
         <label class="control-group">
-          <span>Tema (9 Cores):</span>
+          <span>Tema (Cores)</span>
           <select id="symbol-model">
-            <option value="numbers">Clássico (1 – 9)</option>
-            <option value="elements">Elementos (🔥 – 🌙)</option>
-            <option value="cosmos">Sistema Solar (☀️ – 🔭)</option>
-            <option value="shapes">Geométrico (● – ✦)</option>
-            <option value="roman">Romanos (I – IX)</option>
-            <option value="greek">Letras Gregas (α – ι)</option>
+            <option value="numbers">Clássico (1–9)</option>
+            <option value="elements">Elementos (🔥–🌙)</option>
+            <option value="cosmos">Sistema Solar (☀️–🔭)</option>
+            <option value="shapes">Geométrico (●–✦)</option>
+            <option value="roman">Romanos (I–IX)</option>
+            <option value="greek">Gregas (α–ι)</option>
           </select>
         </label>
 
         <label class="control-group">
-          <span>Algoritmo / Heurística:</span>
+          <span>Heurística</span>
           <select id="solver-algo">
-            <option value="mrv" selected>MRV (Menor Domínio)</option>
-            <option value="dsatur">DSATUR (Saturação)</option>
-            <option value="sequential">Sequencial (Sem Heurística)</option>
+            <option value="mrv" selected>MRV</option>
+            <option value="dsatur">DSATUR</option>
+            <option value="sequential">Sequencial</option>
           </select>
         </label>
-      </div>
 
-      <div class="control-group clue-row">
-        <label for="clue-count">Pistas Iniciais Pré-Coloridas (17 a 81):</label>
-        <div class="clue-inputs">
-          <input type="range" id="clue-slider" min="17" max="81" value="35" aria-label="Controle deslizante de pistas" />
-          <input type="number" id="clue-count" min="17" max="81" value="35" />
+        <div class="control-group clue-group">
+          <label for="clue-count">Pistas (17–81)</label>
+          <div class="clue-inputs">
+            <input type="range" id="clue-slider" min="17" max="81" value="35" aria-label="Controle deslizante de pistas" />
+            <input type="number" id="clue-count" min="17" max="81" value="35" />
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Painel de Métricas do Grafo -->
-    <section class="metrics-bar" aria-label="Métricas do algoritmo">
-      <div class="metric-item">
-        <span class="metric-label">Vértices</span>
-        <strong id="metric-vertices">35 pistas / 46 vazios</strong>
-      </div>
-      <div class="metric-item">
-        <span class="metric-label">Unicidade</span>
-        <strong id="metric-uniqueness">—</strong>
-      </div>
-      <div class="metric-item">
-        <span class="metric-label">Tempo (ms)</span>
-        <strong id="metric-time">—</strong>
-      </div>
-      <div class="metric-item">
-        <span class="metric-label">Tentativas</span>
-        <strong id="metric-attempts">—</strong>
-      </div>
-    </section>
+    <!-- Área Central: Tabuleiro 9x9 ou Grafo SVG -->
+    <section class="board-stage" aria-label="Área principal do tabuleiro">
+      <div class="board-wrapper">
+        <!-- Visão 1: Grade 9x9 -->
+        <div id="sudoku-board" class="sudoku-board" aria-label="Tabuleiro de Sudoku 9 por 9"></div>
 
-    <div id="status-bar" class="status-bar">
-      Escolha entre 17 e 81 pistas, gere o grafo ou preencha manualmente.
-    </div>
+        <!-- Visão 2: Grafo G=(V,E) -->
+        <div id="graph-view" class="graph-view hidden" aria-label="Representação gráfica do grafo">
+          <svg id="graph-svg" viewBox="0 0 450 450" class="graph-svg" role="img" aria-label="Grafo de 81 vértices do Sudoku"></svg>
+          <div id="graph-inspector" class="graph-inspector">
+            Toque em um vértice para ver suas 20 arestas.
+          </div>
+        </div>
+      </div>
 
-    <!-- Alternador de Visualização: Grade 9x9 vs Grafo G=(V,E) -->
-    <nav class="view-tabs" aria-label="Modo de visualização">
-      <button id="tab-grid" type="button" class="view-tab active">▦ Grade 9×9</button>
-      <button id="tab-graph" type="button" class="view-tab">🕸️ Grafo G=(V,E)</button>
-    </nav>
-
-    <!-- Visão 1: Tabuleiro 9x9 -->
-    <section id="sudoku-board" class="sudoku-board" aria-label="Tabuleiro de Sudoku 9 por 9"></section>
-
-    <!-- Visão 2: Representação Gráfica dos 81 Vértices e Arestas -->
-    <section id="graph-view" class="graph-view hidden" aria-label="Representação gráfica do grafo">
-      <svg id="graph-svg" viewBox="0 0 450 450" class="graph-svg" role="img" aria-label="Grafo de 81 vértices do Sudoku"></svg>
-      <div id="graph-inspector" class="graph-inspector">
-        Toque em um vértice para visualizar suas 20 arestas e cores livres.
+      <div id="legend-bar" class="legend-bar">
+        <span><i class="dot fixed-dot"></i> Pista</span>
+        <span><i class="dot algo-dot"></i> Algoritmo</span>
+        <span><i class="dot user-dot"></i> Manual</span>
+        <span><i class="dot anim-dot"></i> Teste</span>
       </div>
     </section>
 
-    <!-- Legenda visual -->
-    <div id="legend-bar" class="legend-bar">
-      <span><i class="dot fixed-dot"></i> Pista</span>
-      <span><i class="dot algo-dot"></i> Algoritmo</span>
-      <span><i class="dot user-dot"></i> Manual</span>
-      <span><i class="dot anim-dot"></i> Em teste</span>
-    </div>
+    <!-- Painel Lateral (Desktop) / Inferior (Mobile) -->
+    <section class="controls-dock" aria-label="Métricas, teclado e ações">
+      <!-- Métricas em 4 colunas -->
+      <div class="metrics-bar" aria-label="Métricas do algoritmo">
+        <div class="metric-item">
+          <span class="metric-label">Pistas/Vazios</span>
+          <strong id="metric-vertices">35 / 46</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Unicidade</span>
+          <strong id="metric-uniqueness">—</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Tempo</span>
+          <strong id="metric-time">—</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Tentativas</span>
+          <strong id="metric-attempts">—</strong>
+        </div>
+      </div>
 
-    <!-- Teclado virtual de entrada -->
-    <section id="keypad" class="keypad" aria-label="Teclado de símbolos"></section>
+      <div id="status-bar" class="status-bar">
+        Escolha de 17 a 81 pistas, gere ou preencha.
+      </div>
 
-    <!-- Ações principais -->
-    <footer class="actions-bar">
-      <button id="btn-new" type="button" class="btn primary">Gerar Grafo</button>
-      <button id="btn-solve" type="button" class="btn accent-solve">Colorir Grafo</button>
-      <button id="btn-check" type="button" class="btn">Verificar Regras</button>
-    </footer>
+      <!-- Teclado virtual -->
+      <div id="keypad" class="keypad" aria-label="Teclado de símbolos"></div>
 
-    <!-- Controles da animação e comparação de algoritmos -->
-    <section class="secondary-bar" aria-label="Animação e comparação">
-      <button id="btn-animate" type="button" class="btn btn-anim">▶ Animar</button>
-      <select id="anim-speed" aria-label="Velocidade da animação">
-        <option value="120">Lento</option>
-        <option value="35" selected>Normal</option>
-        <option value="5">Rápido</option>
-      </select>
-      <button id="btn-compare" type="button" class="btn btn-compare">Comparar</button>
+      <!-- Ações principais -->
+      <div class="actions-bar">
+        <button id="btn-new" type="button" class="btn primary">Gerar</button>
+        <button id="btn-solve" type="button" class="btn accent-solve">Colorir</button>
+        <button id="btn-check" type="button" class="btn">Verificar</button>
+      </div>
+
+      <!-- Animação e Comparativo -->
+      <div class="secondary-bar">
+        <button id="btn-animate" type="button" class="btn btn-anim">▶ Animar</button>
+        <select id="anim-speed" aria-label="Velocidade da animação">
+          <option value="120">Lento</option>
+          <option value="35" selected>Normal</option>
+          <option value="5">Rápido</option>
+        </select>
+        <button id="btn-compare" type="button" class="btn btn-compare">📊 Comparar</button>
+      </div>
     </section>
+  </main>
 
-    <!-- Painel de Comparação entre Algoritmos -->
-    <section id="compare-panel" class="compare-panel hidden" aria-label="Comparação de desempenho">
+  <!-- Modal Flutuante de Comparação (não causa rolagem na página) -->
+  <div id="compare-panel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Comparação de desempenho">
+    <div class="compare-modal">
       <div class="compare-header">
-        <strong>Comparativo de Heurísticas (Mesmas Pistas)</strong>
+        <strong>Comparativo de Heurísticas</strong>
         <button id="btn-close-compare" type="button" class="close-mini" aria-label="Fechar comparativo">✕</button>
       </div>
+      <p class="compare-subtitle">Média de 30 execuções sobre as mesmas pistas iniciais:</p>
       <table class="compare-table">
         <thead>
           <tr>
@@ -135,9 +144,9 @@
         </thead>
         <tbody id="compare-tbody"></tbody>
       </table>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
