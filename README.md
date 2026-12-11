@@ -2,7 +2,7 @@
 
 Aplicação web e mobile (Android `.apk`) desenvolvida como projeto final da disciplina de **Matemática Discreta**, modelando a geração e resolução do Sudoku $9 \times 9$ como um problema formal de **Coloração Própria de Vértices** em Teoria dos Grafos.
 
-🔗 **Acesso Online (Web & Mobile):** [https://igor-utfpr.github.io/sudoku-mat/](https://igor-utfpr.github.io/sudoku-mat/)
+**Acesso Online (Web & Mobile):** [https://igor-utfpr.github.io/sudoku-mat/](https://igor-utfpr.github.io/sudoku-mat/)
 
 > **Versão:** `v1.0` — Motor de grafo $G=(V,E)$, seletor de 17 a 81 pistas, heurística MRV, animação passo a passo e 6 temas visuais.
 
