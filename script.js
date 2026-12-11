@@ -10,6 +10,19 @@ const SYMBOL_MODELS = {
   greek:    { 1: "α",  2: "β",   3: "γ",   4: "δ",  5: "ε",  6: "ζ",  7: "η",  8: "θ",  9: "ι" }
 };
 
+// Paleta visual de 9 cores distintas para os nós no grafo SVG
+const GRAPH_NODE_COLORS = {
+  1: "#ef4444", // Vermelho
+  2: "#3b82f6", // Azul
+  3: "#10b981", // Esmeralda
+  4: "#f59e0b", // Âmbar
+  5: "#06b6d4", // Ciano
+  6: "#8b5cf6", // Violeta
+  7: "#f97316", // Laranja
+  8: "#ec4899", // Rosa
+  9: "#6366f1"  // Índigo
+};
+
 /**
  * 2. MODELAGEM EXPLÍCITA DO GRAFO G = (V, E)
  * |V| = 81 vértices (índices 0 a 80), grau d(v) = 20 para todo v em V.
@@ -46,25 +59,37 @@ let fixedMask = Array(TOTAL_VERTICES).fill(false);
 let solvedMask = Array(TOTAL_VERTICES).fill(false);
 let selectedVertex = null;
 let currentModel = "numbers";
+let currentView = "grid"; // "grid" | "graph"
 
 // Estado da animação passo a passo
 let animationController = { running: false, cancelled: false };
 let activeAnimVertex = null;
-let activeAnimState = null; // "trying" | "backtrack"
+let activeAnimState = null;
 
 // Referências do DOM
 const boardEl = document.getElementById("sudoku-board");
+const graphViewEl = document.getElementById("graph-view");
+const graphSvgEl = document.getElementById("graph-svg");
+const graphInspectorEl = document.getElementById("graph-inspector");
+const legendBarEl = document.getElementById("legend-bar");
+const tabGridEl = document.getElementById("tab-grid");
+const tabGraphEl = document.getElementById("tab-graph");
 const keypadEl = document.getElementById("keypad");
 const statusBarEl = document.getElementById("status-bar");
 const modelSelectEl = document.getElementById("symbol-model");
+const algoSelectEl = document.getElementById("solver-algo");
 const clueInputEl = document.getElementById("clue-count");
 const clueSliderEl = document.getElementById("clue-slider");
 const checkBtnEl = document.getElementById("btn-check");
 const newBtnEl = document.getElementById("btn-new");
 const solveBtnEl = document.getElementById("btn-solve");
 const animateBtnEl = document.getElementById("btn-animate");
+const compareBtnEl = document.getElementById("btn-compare");
+const comparePanelEl = document.getElementById("compare-panel");
+const compareTbodyEl = document.getElementById("compare-tbody");
 const animSpeedEl = document.getElementById("anim-speed");
 const metricVerticesEl = document.getElementById("metric-vertices");
+const metricUniquenessEl = document.getElementById("metric-uniqueness");
 const metricTimeEl = document.getElementById("metric-time");
 const metricAttemptsEl = document.getElementById("metric-attempts");
 
@@ -79,15 +104,19 @@ function isColorValid(colors, vertex, color) {
 }
 
 function getAvailableColors(colors, vertex) {
-  const used = new Set();
-  for (const neighbor of ADJACENCY_LIST[vertex]) {
-    if (colors[neighbor] !== 0) {
-      used.add(colors[neighbor]);
+  let usedMask = 0;
+  const neighbors = ADJACENCY_LIST[vertex];
+  for (let i = 0; i < neighbors.length; i++) {
+    const c = colors[neighbors[i]];
+    if (c !== 0) {
+      usedMask |= (1 << c);
     }
   }
   const available = [];
   for (let c = 1; c <= 9; c++) {
-    if (!used.has(c)) available.push(c);
+    if ((usedMask & (1 << c)) === 0) {
+      available.push(c);
+    }
   }
   return available;
 }
@@ -115,7 +144,7 @@ function findConflicts(colors, vertex, color) {
 }
 
 /**
- * 4. ALGORITMO DE COLORAÇÃO DE GRAFOS (BACKTRACKING COM HEURÍSTICA MRV)
+ * 4. ESTRATÉGIAS DE SELEÇÃO DE VÉRTICES (MRV, DSATUR E SEQUENCIAL)
  */
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -126,6 +155,7 @@ function shuffleArray(arr) {
   return copy;
 }
 
+// Estratégia 1: MRV (Minimum Remaining Values)
 function selectMRVVertex(colors) {
   let bestVertex = -1;
   let bestCandidates = null;
@@ -143,12 +173,86 @@ function selectMRVVertex(colors) {
       }
     }
   }
-
   return { deadEnd: false, vertex: bestVertex, candidates: bestCandidates };
 }
 
-function colorGraphMRV(colors, randomize = false, stats = { attempts: 0 }) {
-  const { deadEnd, vertex, candidates } = selectMRVVertex(colors);
+// Estratégia 2: DSATUR (Degree of Saturation - Brélaz) sem alocação de memória
+function selectDSATURVertex(colors) {
+  let bestVertex = -1;
+  let maxSatDegree = -1;
+  let maxUncoloredDegree = -1;
+
+  for (let v = 0; v < TOTAL_VERTICES; v++) {
+    if (colors[v] === 0) {
+      let usedMask = 0;
+      let satDegree = 0;
+      let uncoloredNeighbors = 0;
+      const neighbors = ADJACENCY_LIST[v];
+
+      for (let i = 0; i < neighbors.length; i++) {
+        const c = colors[neighbors[i]];
+        if (c !== 0) {
+          const bit = 1 << c;
+          if ((usedMask & bit) === 0) {
+            usedMask |= bit;
+            satDegree++;
+          }
+        } else {
+          uncoloredNeighbors++;
+        }
+      }
+
+      if (satDegree === 9) {
+        return { deadEnd: true, vertex: v, candidates: [] };
+      }
+
+      if (
+        satDegree > maxSatDegree ||
+        (satDegree === maxSatDegree && uncoloredNeighbors > maxUncoloredDegree)
+      ) {
+        maxSatDegree = satDegree;
+        maxUncoloredDegree = uncoloredNeighbors;
+        bestVertex = v;
+      }
+    }
+  }
+
+  if (bestVertex === -1) {
+    return { deadEnd: false, vertex: -1, candidates: null };
+  }
+
+  const bestCandidates = getAvailableColors(colors, bestVertex);
+  return { deadEnd: false, vertex: bestVertex, candidates: bestCandidates };
+}
+
+// Estratégia 3: Sequencial (Ordem fixa v0 .. v80 sem heurística)
+function selectSequentialVertex(colors) {
+  for (let v = 0; v < TOTAL_VERTICES; v++) {
+    if (colors[v] === 0) {
+      const candidates = getAvailableColors(colors, v);
+      if (candidates.length === 0) {
+        return { deadEnd: true, vertex: v, candidates: [] };
+      }
+      return { deadEnd: false, vertex: v, candidates };
+    }
+  }
+  return { deadEnd: false, vertex: -1, candidates: null };
+}
+
+function getSelectorFunction(algo) {
+  if (algo === "dsatur") return selectDSATURVertex;
+  if (algo === "sequential") return selectSequentialVertex;
+  return selectMRVVertex;
+}
+
+function colorGraph(colors, algo = "mrv", randomize = false, stats = { attempts: 0, aborted: false }, maxAttempts = 250000) {
+  if (stats.attempts >= maxAttempts) {
+    stats.aborted = true;
+    return false;
+  }
+
+  const selector = getSelectorFunction(algo);
+  const { deadEnd, vertex, candidates } = selector(colors);
   if (deadEnd) return false;
   if (vertex === -1) return true;
 
@@ -158,18 +262,120 @@ function colorGraphMRV(colors, randomize = false, stats = { attempts: 0 }) {
     stats.attempts++;
     colors[vertex] = color;
 
-    if (colorGraphMRV(colors, randomize, stats)) {
+    if (colorGraph(colors, algo, randomize, stats, maxAttempts)) {
       return true;
     }
 
     colors[vertex] = 0;
+    if (stats.aborted) return false;
   }
 
   return false;
 }
 
 /**
- * 5. VISUALIZAÇÃO PASSO A PASSO DA COLORAÇÃO DO GRAFO
+ * 5. VERIFICAÇÃO DE UNICIDADE DA SOLUÇÃO (ATÉ 2 SOLUÇÕES)
+ */
+function checkSolutionUniqueness(baseColors) {
+  // Verifica se há conflitos na configuração atual
+  for (let v = 0; v < TOTAL_VERTICES; v++) {
+    if (baseColors[v] !== 0 && !isColorValid(baseColors, v, baseColors[v])) {
+      return "Inválida (conflito)";
+    }
+  }
+
+  const working = [...baseColors];
+  let solutionsFound = 0;
+  let attempts = 0;
+  const MAX_UNIQUENESS_ATTEMPTS = 120000;
+
+  function countSolutions(grid) {
+    if (solutionsFound >= 2 || attempts >= MAX_UNIQUENESS_ATTEMPTS) return;
+
+    const { deadEnd, vertex, candidates } = selectMRVVertex(grid);
+    if (deadEnd) return;
+    if (vertex === -1) {
+      solutionsFound++;
+      return;
+    }
+
+    for (const color of candidates) {
+      attempts++;
+      grid[vertex] = color;
+      countSolutions(grid);
+      grid[vertex] = 0;
+      if (solutionsFound >= 2 || attempts >= MAX_UNIQUENESS_ATTEMPTS) return;
+    }
+  }
+
+  countSolutions(working);
+
+  if (solutionsFound === 0) return "Sem solução";
+  if (solutionsFound >= 2) return "Múltipla (≥ 2)";
+  return attempts >= MAX_UNIQUENESS_ATTEMPTS ? "Única*" : "Única";
+}
+
+/**
+ * 6. COMPARAÇÃO ENTRE OS TRÊS ALGORITMOS (MRV vs DSATUR vs SEQUENCIAL)
+ */
+function runAlgorithmBenchmark() {
+  stopAnimation();
+  const basePistas = vertexColors.map((c, v) => (fixedMask[v] ? c : 0));
+
+  const algorithms = [
+    { id: "mrv", name: "MRV" },
+    { id: "dsatur", name: "DSATUR" },
+    { id: "sequential", name: "Sequencial" }
+  ];
+
+  // Aquecimento (warm-up) do motor JIT antes de iniciar o cronômetro
+  for (const algo of algorithms) {
+    const warmGrid = [...basePistas];
+    colorGraph(warmGrid, algo.id, false, { attempts: 0, aborted: false }, 50000);
+  }
+
+  compareTbodyEl.innerHTML = "";
+  const BENCHMARK_RUNS = 30;
+
+  for (const algo of algorithms) {
+    let solved = false;
+    let lastStats = { attempts: 0, aborted: false };
+    let runsExecuted = 0;
+
+    const t0 = performance.now();
+    for (let run = 0; run < BENCHMARK_RUNS; run++) {
+      const testGrid = [...basePistas];
+      const stats = { attempts: 0, aborted: false };
+      solved = colorGraph(testGrid, algo.id, false, stats, 200000);
+      lastStats = stats;
+      runsExecuted++;
+      if (stats.aborted) break;
+    }
+    const totalElapsed = performance.now() - t0;
+    const avgMs = (totalElapsed / runsExecuted).toFixed(3);
+
+    const tr = document.createElement("tr");
+    const statusText = solved
+      ? "Resolvido"
+      : lastStats.aborted
+        ? "Limite (>200k)"
+        : "Falhou";
+
+    tr.innerHTML = `
+      <td><strong>${algo.name}</strong></td>
+      <td>${avgMs} ms</td>
+      <td>${lastStats.attempts.toLocaleString("pt-BR")}</td>
+      <td>${statusText}</td>
+    `;
+    compareTbodyEl.appendChild(tr);
+  }
+
+  comparePanelEl.classList.remove("hidden");
+  setStatus(`Comparação concluída (média de até ${BENCHMARK_RUNS} execuções por algoritmo).`, "neutral");
+}
+
+/**
+ * 7. VISUALIZAÇÃO PASSO A PASSO DA COLORAÇÃO DO GRAFO
  */
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -179,8 +385,10 @@ function setControlsLocked(locked) {
   newBtnEl.disabled = locked;
   solveBtnEl.disabled = locked;
   checkBtnEl.disabled = locked;
+  compareBtnEl.disabled = locked;
   clueInputEl.disabled = locked;
   clueSliderEl.disabled = locked;
+  algoSelectEl.disabled = locked;
 }
 
 function stopAnimation(message = null) {
@@ -190,16 +398,17 @@ function stopAnimation(message = null) {
   activeAnimVertex = null;
   activeAnimState = null;
   animateBtnEl.classList.remove("running");
-  animateBtnEl.textContent = "▶ Animar Passo a Passo";
+  animateBtnEl.textContent = "▶ Animar";
   setControlsLocked(false);
-  renderBoard();
+  renderActiveView();
   if (message) setStatus(message, "neutral");
 }
 
-async function colorGraphMRVAnimated(colors, stats, startTime) {
+async function colorGraphAnimated(colors, algo, stats, startTime) {
   if (animationController.cancelled) return false;
 
-  const { deadEnd, vertex, candidates } = selectMRVVertex(colors);
+  const selector = getSelectorFunction(algo);
+  const { deadEnd, vertex, candidates } = selector(colors);
   if (deadEnd) return false;
   if (vertex === -1) return true;
 
@@ -215,21 +424,20 @@ async function colorGraphMRVAnimated(colors, stats, startTime) {
 
     metricAttemptsEl.textContent = stats.attempts.toLocaleString("pt-BR");
     metricTimeEl.textContent = `${(performance.now() - startTime).toFixed(0)} ms`;
-    renderBoard();
+    renderActiveView();
 
     await sleep(Number(animSpeedEl.value));
     if (animationController.cancelled) return false;
 
-    if (await colorGraphMRVAnimated(colors, stats, startTime)) {
+    if (await colorGraphAnimated(colors, algo, stats, startTime)) {
       return true;
     }
 
     if (animationController.cancelled) return false;
 
-    // Visualiza o retrocesso (Backtrack)
     activeAnimVertex = vertex;
     activeAnimState = "backtrack";
-    renderBoard();
+    renderActiveView();
     await sleep(Math.max(10, Math.floor(Number(animSpeedEl.value) * 0.7)));
 
     colors[vertex] = 0;
@@ -246,7 +454,6 @@ async function startAnimatedColoring() {
     return;
   }
 
-  // Verifica se já está completo e válido
   const isAlreadyComplete = vertexColors.every((val, v) => val !== 0 && isColorValid(vertexColors, v, val));
   if (isAlreadyComplete) {
     setStatus("O grafo já está completamente colorido.", "success");
@@ -255,7 +462,6 @@ async function startAnimatedColoring() {
 
   resetCheckButton();
 
-  // Reseta entradas manuais se houver conflito prévio
   let hasManualConflict = false;
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     if (vertexColors[v] !== 0 && !isColorValid(vertexColors, v, vertexColors[v])) {
@@ -275,16 +481,17 @@ async function startAnimatedColoring() {
 
   const workingColors = [...vertexColors];
   const stats = { attempts: 0 };
+  const selectedAlgo = algoSelectEl.value;
 
   animationController = { running: true, cancelled: false };
   selectedVertex = null;
   animateBtnEl.classList.add("running");
-  animateBtnEl.textContent = "⏹ Parar Animação";
+  animateBtnEl.textContent = "⏹ Parar";
   setControlsLocked(true);
-  setStatus("Executando coloração MRV passo a passo...", "neutral");
+  setStatus(`Executando coloração (${selectedAlgo.toUpperCase()}) passo a passo...`, "neutral");
 
   const startTime = performance.now();
-  const solved = await colorGraphMRVAnimated(workingColors, stats, startTime);
+  const solved = await colorGraphAnimated(workingColors, selectedAlgo, stats, startTime);
   const totalMs = (performance.now() - startTime).toFixed(1);
 
   if (animationController.cancelled) return;
@@ -293,21 +500,21 @@ async function startAnimatedColoring() {
   activeAnimVertex = null;
   activeAnimState = null;
   animateBtnEl.classList.remove("running");
-  animateBtnEl.textContent = "▶ Animar Passo a Passo";
+  animateBtnEl.textContent = "▶ Animar";
   setControlsLocked(false);
-  renderBoard();
+  renderActiveView();
 
   if (solved) {
     metricTimeEl.textContent = `${totalMs} ms`;
     metricAttemptsEl.textContent = stats.attempts.toLocaleString("pt-BR");
-    setStatus(`Animação concluída em ${totalMs} ms com ${stats.attempts} tentativas!`, "success");
+    setStatus(`Animação (${selectedAlgo.toUpperCase()}) concluída em ${totalMs} ms (${stats.attempts} tentativas)!`, "success");
   } else {
     setStatus("Não foi possível colorir o grafo a partir do estado atual.", "error");
   }
 }
 
 /**
- * 6. GERAÇÃO DO TABULEIRO COM K PISTAS (17 <= K <= 81)
+ * 8. GERAÇÃO E RESOLUÇÃO INSTANTÂNEA DO GRAFO
  */
 function clampClueCount(val) {
   const num = Number(val);
@@ -318,12 +525,14 @@ function clampClueCount(val) {
 function generateNewGraph(requestedClues) {
   stopAnimation();
   resetCheckButton();
+  comparePanelEl.classList.add("hidden");
+
   const clues = clampClueCount(requestedClues);
   clueInputEl.value = clues;
   clueSliderEl.value = clues;
 
   const fullColoring = Array(TOTAL_VERTICES).fill(0);
-  colorGraphMRV(fullColoring, true);
+  colorGraph(fullColoring, "mrv", true);
 
   vertexColors = [...fullColoring];
   fixedMask = Array(TOTAL_VERTICES).fill(true);
@@ -340,16 +549,14 @@ function generateNewGraph(requestedClues) {
 
   selectedVertex = null;
   metricVerticesEl.textContent = `${clues} pistas / ${emptyCount} vazios`;
+  metricUniquenessEl.textContent = checkSolutionUniqueness(vertexColors);
   metricTimeEl.textContent = "—";
   metricAttemptsEl.textContent = "—";
 
   setStatus(`Grafo gerado com ${clues} pistas iniciais e ${emptyCount} vértices vazios (0).`, "neutral");
-  renderBoard();
+  renderActiveView();
 }
 
-/**
- * 7. EXECUÇÃO INSTANTÂNEA DO ALGORITMO E MEDIÇÃO DE DESEMPENHO
- */
 function runGraphColoringSolver() {
   stopAnimation();
   resetCheckButton();
@@ -367,9 +574,10 @@ function runGraphColoringSolver() {
     return hasManualConflict ? 0 : color;
   });
 
-  const stats = { attempts: 0 };
+  const selectedAlgo = algoSelectEl.value;
+  const stats = { attempts: 0, aborted: false };
   const startTime = performance.now();
-  const solved = colorGraphMRV(workingColors, false, stats);
+  const solved = colorGraph(workingColors, selectedAlgo, false, stats, 250000);
   const endTime = performance.now();
 
   const elapsedMs = (endTime - startTime).toFixed(2);
@@ -386,17 +594,19 @@ function runGraphColoringSolver() {
 
     metricTimeEl.textContent = `${elapsedMs} ms`;
     metricAttemptsEl.textContent = stats.attempts.toLocaleString("pt-BR");
-    renderBoard();
+    renderActiveView();
 
-    const extraNote = hasManualConflict ? " (conflitos manuais anteriores foram ignorados)" : "";
-    setStatus(`Grafo colorido com sucesso em ${elapsedMs} ms (${stats.attempts} tentativas)${extraNote}.`, "success");
+    const extraNote = hasManualConflict ? " (conflitos manuais ignorados)" : "";
+    setStatus(`Colorido via ${selectedAlgo.toUpperCase()} em ${elapsedMs} ms (${stats.attempts} tentativas)${extraNote}.`, "success");
+  } else if (stats.aborted) {
+    setStatus(`O algoritmo ${selectedAlgo.toUpperCase()} atingiu o limite de 250.000 tentativas. Tente MRV ou DSATUR.`, "error");
   } else {
-    setStatus("Não foi possível encontrar uma coloração válida para a configuração manual atual.", "error");
+    setStatus("Não foi possível encontrar uma coloração válida para a configuração atual.", "error");
   }
 }
 
 /**
- * 8. RENDERIZAÇÃO E INTERAÇÃO
+ * 9. RENDERIZAÇÃO DA GRADE 9x9 E DO GRAFO SVG G=(V,E)
  */
 function setStatus(message, type = "neutral") {
   statusBarEl.textContent = message;
@@ -408,6 +618,14 @@ function setStatus(message, type = "neutral") {
 function resetCheckButton() {
   checkBtnEl.classList.remove("check-ok", "check-error", "check-complete");
   checkBtnEl.textContent = "Verificar Regras";
+}
+
+function renderActiveView() {
+  if (currentView === "grid") {
+    renderBoard();
+  } else {
+    renderGraphSVG();
+  }
 }
 
 function renderBoard() {
@@ -458,10 +676,142 @@ function renderBoard() {
     cell.addEventListener("click", () => {
       if (animationController.running) return;
       selectedVertex = v;
-      renderBoard();
+      renderActiveView();
     });
 
     boardEl.appendChild(cell);
+  }
+}
+
+function renderGraphSVG() {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  graphSvgEl.innerHTML = "";
+  const map = SYMBOL_MODELS[currentModel];
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+  const focusVertex = animationController.running ? activeAnimVertex : selectedVertex;
+  const neighborSet = focusVertex !== null ? new Set(ADJACENCY_LIST[focusVertex]) : new Set();
+
+  // 1. Fundo das 9 regiões 3x3
+  const regionsGroup = document.createElementNS(SVG_NS, "g");
+  for (let br = 0; br < 3; br++) {
+    for (let bc = 0; bc < 3; bc++) {
+      const rect = document.createElementNS(SVG_NS, "rect");
+      rect.setAttribute("x", bc * 150);
+      rect.setAttribute("y", br * 150);
+      rect.setAttribute("width", 150);
+      rect.setAttribute("height", 150);
+      rect.setAttribute("fill", (br + bc) % 2 === 0
+        ? (isDark ? "#0f172a" : "#f8fafc")
+        : (isDark ? "#1e293b" : "#eef2f6"));
+      rect.setAttribute("stroke", isDark ? "#475569" : "#94a3b8");
+      rect.setAttribute("stroke-width", "1.5");
+      regionsGroup.appendChild(rect);
+    }
+  }
+  graphSvgEl.appendChild(regionsGroup);
+
+  // 2. Arestas incidentes (20 conexões do vértice em foco)
+  const edgesGroup = document.createElementNS(SVG_NS, "g");
+  if (focusVertex !== null) {
+    const r1 = Math.floor(focusVertex / 9);
+    const c1 = focusVertex % 9;
+    const x1 = 25 + c1 * 50;
+    const y1 = 25 + r1 * 50;
+
+    for (const nb of ADJACENCY_LIST[focusVertex]) {
+      const r2 = Math.floor(nb / 9);
+      const c2 = nb % 9;
+      const x2 = 25 + c2 * 50;
+      const y2 = 25 + r2 * 50;
+
+      const isConflict = vertexColors[focusVertex] !== 0 && vertexColors[focusVertex] === vertexColors[nb];
+      let strokeColor = "#8b5cf6"; // Região 3x3
+      if (r1 === r2) strokeColor = "#3b82f6"; // Mesma linha
+      else if (c1 === c2) strokeColor = "#14b8a6"; // Mesma coluna
+      if (isConflict) strokeColor = "#ef4444"; // Violação de adjacência
+
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", x1);
+      line.setAttribute("y1", y1);
+      line.setAttribute("x2", x2);
+      line.setAttribute("y2", y2);
+      line.setAttribute("stroke", strokeColor);
+      line.setAttribute("stroke-width", isConflict ? "3" : "1.8");
+      line.setAttribute("stroke-opacity", isConflict ? "0.95" : "0.65");
+      edgesGroup.appendChild(line);
+    }
+  }
+  graphSvgEl.appendChild(edgesGroup);
+
+  // 3. Os 81 Vértices
+  const nodesGroup = document.createElementNS(SVG_NS, "g");
+  for (let v = 0; v < TOTAL_VERTICES; v++) {
+    const r = Math.floor(v / 9);
+    const c = v % 9;
+    const cx = 25 + c * 50;
+    const cy = 25 + r * 50;
+    const val = vertexColors[v];
+
+    const g = document.createElementNS(SVG_NS, "g");
+    g.classList.add("svg-node");
+
+    const circle = document.createElementNS(SVG_NS, "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", focusVertex === v ? 18 : 15);
+
+    if (val !== 0) {
+      circle.setAttribute("fill", GRAPH_NODE_COLORS[val]);
+    } else {
+      circle.setAttribute("fill", isDark ? "#334155" : "#ffffff");
+      circle.setAttribute("stroke-dasharray", "3 2");
+    }
+
+    if (focusVertex === v) {
+      circle.setAttribute("stroke", "#facc15");
+      circle.setAttribute("stroke-width", "3");
+    } else if (neighborSet.has(v)) {
+      circle.setAttribute("stroke", isDark ? "#f8fafc" : "#1e293b");
+      circle.setAttribute("stroke-width", "2");
+    } else {
+      circle.setAttribute("stroke", isDark ? "#64748b" : "#94a3b8");
+      circle.setAttribute("stroke-width", fixedMask[v] ? "2" : "1");
+    }
+
+    const text = document.createElementNS(SVG_NS, "text");
+    text.setAttribute("x", cx);
+    text.setAttribute("y", cy + 4.5);
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("font-size", "13");
+    text.setAttribute("font-weight", "700");
+    text.setAttribute("fill", val !== 0 ? "#ffffff" : (isDark ? "#94a3b8" : "#64748b"));
+    text.textContent = val !== 0 ? map[val] : "0";
+
+    g.appendChild(circle);
+    g.appendChild(text);
+
+    g.addEventListener("click", () => {
+      if (animationController.running) return;
+      selectedVertex = v;
+      renderGraphSVG();
+    });
+
+    nodesGroup.appendChild(g);
+  }
+  graphSvgEl.appendChild(nodesGroup);
+
+  // 4. Inspetor matemático do vértice selecionado
+  if (focusVertex !== null) {
+    const r = Math.floor(focusVertex / 9) + 1;
+    const c = (focusVertex % 9) + 1;
+    const val = vertexColors[focusVertex];
+    const freeColors = getAvailableColors(vertexColors, focusVertex).map(k => map[k]);
+    const colorLabel = val !== 0 ? map[val] : "Não colorido (0)";
+    const freeText = freeColors.length > 0 ? `{${freeColors.join(", ")}}` : "∅";
+    graphInspectorEl.textContent = `Vértice v${focusVertex} (L${r},C${c}) • d(v)=20 • Cor: ${colorLabel} • Livres: ${freeText}`;
+  } else {
+    graphInspectorEl.textContent = "Toque em um vértice para visualizar suas 20 arestas e cores livres.";
   }
 }
 
@@ -491,7 +841,7 @@ function handleInput(color) {
   resetCheckButton();
 
   if (selectedVertex === null) {
-    setStatus("Clique primeiro em um vértice (célula) do tabuleiro.", "neutral");
+    setStatus("Clique primeiro em um vértice na grade ou no grafo.", "neutral");
     return;
   }
 
@@ -502,7 +852,7 @@ function handleInput(color) {
 
   vertexColors[selectedVertex] = color;
   solvedMask[selectedVertex] = false;
-  renderBoard();
+  renderActiveView();
 
   if (color === 0) {
     setStatus("Vértice limpo (valor 0).", "neutral");
@@ -531,6 +881,27 @@ function checkVictory() {
   return true;
 }
 
+// Alternância de abas (Grade 9x9 vs Grafo SVG)
+tabGridEl.addEventListener("click", () => {
+  currentView = "grid";
+  tabGridEl.classList.add("active");
+  tabGraphEl.classList.remove("active");
+  boardEl.classList.remove("hidden");
+  legendBarEl.classList.remove("hidden");
+  graphViewEl.classList.add("hidden");
+  renderBoard();
+});
+
+tabGraphEl.addEventListener("click", () => {
+  currentView = "graph";
+  tabGraphEl.classList.add("active");
+  tabGridEl.classList.remove("active");
+  boardEl.classList.add("hidden");
+  legendBarEl.classList.add("hidden");
+  graphViewEl.classList.remove("hidden");
+  renderGraphSVG();
+});
+
 // Eventos dos controles
 clueSliderEl.addEventListener("input", (e) => {
   clueInputEl.value = e.target.value;
@@ -544,12 +915,16 @@ clueInputEl.addEventListener("change", (e) => {
 modelSelectEl.addEventListener("change", (e) => {
   currentModel = e.target.value;
   renderKeypad();
-  renderBoard();
+  renderActiveView();
 });
 
 newBtnEl.addEventListener("click", () => generateNewGraph(clueInputEl.value));
 solveBtnEl.addEventListener("click", () => runGraphColoringSolver());
 animateBtnEl.addEventListener("click", () => startAnimatedColoring());
+compareBtnEl.addEventListener("click", () => runAlgorithmBenchmark());
+document.getElementById("btn-close-compare").addEventListener("click", () => {
+  comparePanelEl.classList.add("hidden");
+});
 
 checkBtnEl.addEventListener("click", () => {
   let emptyCount = 0;
@@ -561,6 +936,7 @@ checkBtnEl.addEventListener("click", () => {
   }
 
   resetCheckButton();
+  metricUniquenessEl.textContent = checkSolutionUniqueness(vertexColors);
 
   if (errorCount > 0) {
     checkBtnEl.classList.add("check-error");
@@ -588,7 +964,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 /**
- * 9. CONTROLE DE TEMA (CLARO / ESCURO)
+ * 10. CONTROLE DE TEMA (CLARO / ESCURO)
  */
 const themeBtnEl = document.getElementById("btn-theme");
 
@@ -596,6 +972,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   themeBtnEl.textContent = theme === "dark" ? "☀️ Claro" : "🌙 Escuro";
   localStorage.setItem("sudoku-theme", theme);
+  if (currentView === "graph") renderGraphSVG();
 }
 
 themeBtnEl.addEventListener("click", () => {
