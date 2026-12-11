@@ -3,9 +3,11 @@
  */
 const SYMBOL_MODELS = {
   numbers:  { 1: "1",  2: "2",   3: "3",   4: "4",  5: "5",  6: "6",  7: "7",  8: "8",  9: "9" },
+  elements: { 1: "🔥", 2: "💧",  3: "🌿",  4: "⚡", 5: "❄️", 6: "🌍", 7: "🌪️", 8: "☀️", 9: "🌙" },
+  cosmos:   { 1: "☀️", 2: "🌙",  3: "🌍",  4: "⭐", 5: "🚀", 6: "🌌", 7: "☄️", 8: "🛰️", 9: "🔭" },
+  shapes:   { 1: "●",  2: "▲",   3: "■",   4: "◆",  5: "★",  6: "✚",  7: "⬟",  8: "⬡",  9: "✦" },
   roman:    { 1: "I",  2: "II",  3: "III", 4: "IV", 5: "V",  6: "VI", 7: "VII",8: "VIII",9: "IX" },
-  greek:    { 1: "α",  2: "β",   3: "γ",   4: "δ",  5: "ε",  6: "ζ",  7: "η",  8: "θ",  9: "ι" },
-  elements: { 1: "🔥", 2: "💧",  3: "🌿",  4: "⚡", 5: "❄️", 6: "🌍", 7: "🌪️", 8: "☀️", 9: "🌙" }
+  greek:    { 1: "α",  2: "β",   3: "γ",   4: "δ",  5: "ε",  6: "ζ",  7: "η",  8: "θ",  9: "ι" }
 };
 
 /**
@@ -21,16 +23,13 @@ const ADJACENCY_LIST = Array.from({ length: TOTAL_VERTICES }, (_, v) => {
   const boxCol = Math.floor(col / 3) * 3;
 
   for (let i = 0; i < 9; i++) {
-    // Mesma linha
     const rowNeighbor = row * 9 + i;
     if (rowNeighbor !== v) neighbors.add(rowNeighbor);
 
-    // Mesma coluna
     const colNeighbor = i * 9 + col;
     if (colNeighbor !== v) neighbors.add(colNeighbor);
   }
 
-  // Mesma região 3x3
   for (let r = boxRow; r < boxRow + 3; r++) {
     for (let c = boxCol; c < boxCol + 3; c++) {
       const boxNeighbor = r * 9 + c;
@@ -41,12 +40,17 @@ const ADJACENCY_LIST = Array.from({ length: TOTAL_VERTICES }, (_, v) => {
   return Array.from(neighbors);
 });
 
-// Estado do grafo (vetores de tamanho 81 representando a matriz 9x9)
-let vertexColors = Array(TOTAL_VERTICES).fill(0); // 0 = não colorido
-let fixedMask = Array(TOTAL_VERTICES).fill(false);   // true = pista inicial
-let solvedMask = Array(TOTAL_VERTICES).fill(false);  // true = preenchido pelo algoritmo
+// Estado do grafo
+let vertexColors = Array(TOTAL_VERTICES).fill(0);
+let fixedMask = Array(TOTAL_VERTICES).fill(false);
+let solvedMask = Array(TOTAL_VERTICES).fill(false);
 let selectedVertex = null;
 let currentModel = "numbers";
+
+// Estado da animação passo a passo
+let animationController = { running: false, cancelled: false };
+let activeAnimVertex = null;
+let activeAnimState = null; // "trying" | "backtrack"
 
 // Referências do DOM
 const boardEl = document.getElementById("sudoku-board");
@@ -56,6 +60,10 @@ const modelSelectEl = document.getElementById("symbol-model");
 const clueInputEl = document.getElementById("clue-count");
 const clueSliderEl = document.getElementById("clue-slider");
 const checkBtnEl = document.getElementById("btn-check");
+const newBtnEl = document.getElementById("btn-new");
+const solveBtnEl = document.getElementById("btn-solve");
+const animateBtnEl = document.getElementById("btn-animate");
+const animSpeedEl = document.getElementById("anim-speed");
 const metricVerticesEl = document.getElementById("metric-vertices");
 const metricTimeEl = document.getElementById("metric-time");
 const metricAttemptsEl = document.getElementById("metric-attempts");
@@ -108,8 +116,6 @@ function findConflicts(colors, vertex, color) {
 
 /**
  * 4. ALGORITMO DE COLORAÇÃO DE GRAFOS (BACKTRACKING COM HEURÍSTICA MRV)
- * Seleciona sempre o vértice não colorido com o menor número de cores válidas
- * disponíveis (Minimum Remaining Values) para podar ramos inviáveis rapidamente.
  */
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -120,8 +126,7 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function colorGraphMRV(colors, randomize = false, stats = { attempts: 0 }) {
-  // Encontra o vértice não colorido com menor domínio de cores disponíveis (MRV)
+function selectMRVVertex(colors) {
   let bestVertex = -1;
   let bestCandidates = null;
 
@@ -129,37 +134,180 @@ function colorGraphMRV(colors, randomize = false, stats = { attempts: 0 }) {
     if (colors[v] === 0) {
       const candidates = getAvailableColors(colors, v);
       if (candidates.length === 0) {
-        return false; // Beco sem saída: algum vértice ficou sem cores válidas
+        return { deadEnd: true, vertex: v, candidates: [] };
       }
       if (!bestCandidates || candidates.length < bestCandidates.length) {
         bestVertex = v;
         bestCandidates = candidates;
-        if (candidates.length === 1) break; // Melhor caso possível
+        if (candidates.length === 1) break;
       }
     }
   }
 
-  // Todos os 81 vértices foram coloridos com sucesso
-  if (bestVertex === -1) return true;
+  return { deadEnd: false, vertex: bestVertex, candidates: bestCandidates };
+}
 
-  const orderedColors = randomize ? shuffleArray(bestCandidates) : bestCandidates;
+function colorGraphMRV(colors, randomize = false, stats = { attempts: 0 }) {
+  const { deadEnd, vertex, candidates } = selectMRVVertex(colors);
+  if (deadEnd) return false;
+  if (vertex === -1) return true;
+
+  const orderedColors = randomize ? shuffleArray(candidates) : candidates;
 
   for (const color of orderedColors) {
     stats.attempts++;
-    colors[bestVertex] = color;
+    colors[vertex] = color;
 
     if (colorGraphMRV(colors, randomize, stats)) {
       return true;
     }
 
-    colors[bestVertex] = 0; // Retrocesso (Backtrack)
+    colors[vertex] = 0;
   }
 
   return false;
 }
 
 /**
- * 5. GERAÇÃO DO TABULEIRO COM K PISTAS (17 <= K <= 81)
+ * 5. VISUALIZAÇÃO PASSO A PASSO DA COLORAÇÃO DO GRAFO
+ */
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function setControlsLocked(locked) {
+  newBtnEl.disabled = locked;
+  solveBtnEl.disabled = locked;
+  checkBtnEl.disabled = locked;
+  clueInputEl.disabled = locked;
+  clueSliderEl.disabled = locked;
+}
+
+function stopAnimation(message = null) {
+  if (!animationController.running) return;
+  animationController.cancelled = true;
+  animationController.running = false;
+  activeAnimVertex = null;
+  activeAnimState = null;
+  animateBtnEl.classList.remove("running");
+  animateBtnEl.textContent = "▶ Animar Passo a Passo";
+  setControlsLocked(false);
+  renderBoard();
+  if (message) setStatus(message, "neutral");
+}
+
+async function colorGraphMRVAnimated(colors, stats, startTime) {
+  if (animationController.cancelled) return false;
+
+  const { deadEnd, vertex, candidates } = selectMRVVertex(colors);
+  if (deadEnd) return false;
+  if (vertex === -1) return true;
+
+  for (const color of candidates) {
+    if (animationController.cancelled) return false;
+
+    stats.attempts++;
+    colors[vertex] = color;
+    vertexColors[vertex] = color;
+    solvedMask[vertex] = true;
+    activeAnimVertex = vertex;
+    activeAnimState = "trying";
+
+    metricAttemptsEl.textContent = stats.attempts.toLocaleString("pt-BR");
+    metricTimeEl.textContent = `${(performance.now() - startTime).toFixed(0)} ms`;
+    renderBoard();
+
+    await sleep(Number(animSpeedEl.value));
+    if (animationController.cancelled) return false;
+
+    if (await colorGraphMRVAnimated(colors, stats, startTime)) {
+      return true;
+    }
+
+    if (animationController.cancelled) return false;
+
+    // Visualiza o retrocesso (Backtrack)
+    activeAnimVertex = vertex;
+    activeAnimState = "backtrack";
+    renderBoard();
+    await sleep(Math.max(10, Math.floor(Number(animSpeedEl.value) * 0.7)));
+
+    colors[vertex] = 0;
+    vertexColors[vertex] = 0;
+    solvedMask[vertex] = false;
+  }
+
+  return false;
+}
+
+async function startAnimatedColoring() {
+  if (animationController.running) {
+    stopAnimation("Animação interrompida pelo usuário.");
+    return;
+  }
+
+  // Verifica se já está completo e válido
+  const isAlreadyComplete = vertexColors.every((val, v) => val !== 0 && isColorValid(vertexColors, v, val));
+  if (isAlreadyComplete) {
+    setStatus("O grafo já está completamente colorido.", "success");
+    return;
+  }
+
+  resetCheckButton();
+
+  // Reseta entradas manuais se houver conflito prévio
+  let hasManualConflict = false;
+  for (let v = 0; v < TOTAL_VERTICES; v++) {
+    if (vertexColors[v] !== 0 && !isColorValid(vertexColors, v, vertexColors[v])) {
+      hasManualConflict = true;
+      break;
+    }
+  }
+
+  if (hasManualConflict) {
+    for (let v = 0; v < TOTAL_VERTICES; v++) {
+      if (!fixedMask[v]) {
+        vertexColors[v] = 0;
+        solvedMask[v] = false;
+      }
+    }
+  }
+
+  const workingColors = [...vertexColors];
+  const stats = { attempts: 0 };
+
+  animationController = { running: true, cancelled: false };
+  selectedVertex = null;
+  animateBtnEl.classList.add("running");
+  animateBtnEl.textContent = "⏹ Parar Animação";
+  setControlsLocked(true);
+  setStatus("Executando coloração MRV passo a passo...", "neutral");
+
+  const startTime = performance.now();
+  const solved = await colorGraphMRVAnimated(workingColors, stats, startTime);
+  const totalMs = (performance.now() - startTime).toFixed(1);
+
+  if (animationController.cancelled) return;
+
+  animationController.running = false;
+  activeAnimVertex = null;
+  activeAnimState = null;
+  animateBtnEl.classList.remove("running");
+  animateBtnEl.textContent = "▶ Animar Passo a Passo";
+  setControlsLocked(false);
+  renderBoard();
+
+  if (solved) {
+    metricTimeEl.textContent = `${totalMs} ms`;
+    metricAttemptsEl.textContent = stats.attempts.toLocaleString("pt-BR");
+    setStatus(`Animação concluída em ${totalMs} ms com ${stats.attempts} tentativas!`, "success");
+  } else {
+    setStatus("Não foi possível colorir o grafo a partir do estado atual.", "error");
+  }
+}
+
+/**
+ * 6. GERAÇÃO DO TABULEIRO COM K PISTAS (17 <= K <= 81)
  */
 function clampClueCount(val) {
   const num = Number(val);
@@ -168,16 +316,15 @@ function clampClueCount(val) {
 }
 
 function generateNewGraph(requestedClues) {
+  stopAnimation();
   resetCheckButton();
   const clues = clampClueCount(requestedClues);
   clueInputEl.value = clues;
   clueSliderEl.value = clues;
 
-  // 1. Gera uma 9-coloração completa válida para garantir existência de solução
   const fullColoring = Array(TOTAL_VERTICES).fill(0);
   colorGraphMRV(fullColoring, true);
 
-  // 2. Mantém K pistas e zera (81 - K) vértices aleatoriamente
   vertexColors = [...fullColoring];
   fixedMask = Array(TOTAL_VERTICES).fill(true);
   solvedMask = Array(TOTAL_VERTICES).fill(false);
@@ -201,12 +348,12 @@ function generateNewGraph(requestedClues) {
 }
 
 /**
- * 6. EXECUÇÃO DO ALGORITMO DE COLORAÇÃO E MEDIÇÃO DE DESEMPENHO
+ * 7. EXECUÇÃO INSTANTÂNEA DO ALGORITMO E MEDIÇÃO DE DESEMPENHO
  */
 function runGraphColoringSolver() {
+  stopAnimation();
   resetCheckButton();
 
-  // Verifica se há conflitos em entradas manuais antes de colorir
   let hasManualConflict = false;
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     if (vertexColors[v] !== 0 && !isColorValid(vertexColors, v, vertexColors[v])) {
@@ -215,7 +362,6 @@ function runGraphColoringSolver() {
     }
   }
 
-  // Se o usuário inseriu um erro manual, restaura apenas as pistas iniciais para resolver
   const workingColors = vertexColors.map((color, v) => {
     if (fixedMask[v]) return color;
     return hasManualConflict ? 0 : color;
@@ -231,7 +377,6 @@ function runGraphColoringSolver() {
   if (solved) {
     for (let v = 0; v < TOTAL_VERTICES; v++) {
       if (!fixedMask[v]) {
-        // Marca como resolvido pelo algoritmo se estava vazio ou se houve reset de erro
         if (vertexColors[v] === 0 || hasManualConflict) {
           solvedMask[v] = true;
         }
@@ -251,7 +396,7 @@ function runGraphColoringSolver() {
 }
 
 /**
- * 7. RENDERIZAÇÃO E INTERAÇÃO
+ * 8. RENDERIZAÇÃO E INTERAÇÃO
  */
 function setStatus(message, type = "neutral") {
   statusBarEl.textContent = message;
@@ -269,7 +414,6 @@ function renderBoard() {
   boardEl.innerHTML = "";
   const map = SYMBOL_MODELS[currentModel];
 
-  // Identifica vértices em conflito
   const conflictSet = new Set();
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     const val = vertexColors[v];
@@ -278,7 +422,8 @@ function renderBoard() {
     }
   }
 
-  const neighborSet = selectedVertex !== null ? new Set(ADJACENCY_LIST[selectedVertex]) : new Set();
+  const focusVertex = animationController.running ? activeAnimVertex : selectedVertex;
+  const neighborSet = focusVertex !== null ? new Set(ADJACENCY_LIST[focusVertex]) : new Set();
 
   for (let v = 0; v < TOTAL_VERTICES; v++) {
     const r = Math.floor(v / 9);
@@ -298,7 +443,9 @@ function renderBoard() {
       cell.classList.add(solvedMask[v] ? "solved-value" : "user-value");
     }
 
-    if (selectedVertex === v) {
+    if (activeAnimVertex === v) {
+      cell.classList.add(activeAnimState === "backtrack" ? "anim-backtrack" : "anim-trying");
+    } else if (selectedVertex === v) {
       cell.classList.add("selected");
     } else if (neighborSet.has(v)) {
       cell.classList.add("related");
@@ -309,6 +456,7 @@ function renderBoard() {
     }
 
     cell.addEventListener("click", () => {
+      if (animationController.running) return;
       selectedVertex = v;
       renderBoard();
     });
@@ -339,6 +487,7 @@ function renderKeypad() {
 }
 
 function handleInput(color) {
+  if (animationController.running) return;
   resetCheckButton();
 
   if (selectedVertex === null) {
@@ -398,13 +547,9 @@ modelSelectEl.addEventListener("change", (e) => {
   renderBoard();
 });
 
-document.getElementById("btn-new").addEventListener("click", () => {
-  generateNewGraph(clueInputEl.value);
-});
-
-document.getElementById("btn-solve").addEventListener("click", () => {
-  runGraphColoringSolver();
-});
+newBtnEl.addEventListener("click", () => generateNewGraph(clueInputEl.value));
+solveBtnEl.addEventListener("click", () => runGraphColoringSolver());
+animateBtnEl.addEventListener("click", () => startAnimatedColoring());
 
 checkBtnEl.addEventListener("click", () => {
   let emptyCount = 0;
@@ -434,7 +579,7 @@ checkBtnEl.addEventListener("click", () => {
 
 // Suporte a teclado físico
 document.addEventListener("keydown", (e) => {
-  if (document.activeElement === clueInputEl) return;
+  if (animationController.running || document.activeElement === clueInputEl) return;
   if (e.key >= "1" && e.key <= "9") {
     handleInput(Number(e.key));
   } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
@@ -443,7 +588,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 /**
- * 8. CONTROLE DE TEMA (CLARO / ESCURO)
+ * 9. CONTROLE DE TEMA (CLARO / ESCURO)
  */
 const themeBtnEl = document.getElementById("btn-theme");
 

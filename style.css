@@ -11,6 +11,8 @@
   --fixed-bg: #e2e8f0;
   --solved-text: #0d9488;
   --solved-bg: #f0fdfa;
+  --anim-bg: #fef3c7;
+  --anim-text: #b45309;
   --error-bg: #fee2e2;
   --error-text: #dc2626;
   --success-bg: #dcfce7;
@@ -30,6 +32,8 @@
   --fixed-bg: #0b1120;
   --solved-text: #2dd4bf;
   --solved-bg: #042f2e;
+  --anim-bg: #451a03;
+  --anim-text: #fbbf24;
   --error-bg: #450a0a;
   --error-text: #f87171;
   --success-bg: #052e16;
@@ -50,62 +54,63 @@ body {
   display: flex;
   justify-content: center;
   min-height: 100vh;
-  padding: 14px;
+  padding: 12px;
 }
 
 .app-container {
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .header-top h1 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 .theme-toggle {
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 20px;
   border: 1px solid var(--border-light);
   background: var(--surface-color);
   color: var(--text-main);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .controls-row {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 10px;
+  grid-template-columns: 1.05fr 1.1fr;
+  gap: 8px;
 }
 
 .control-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.78rem;
+  gap: 3px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .control-group select,
-.control-group input[type="number"] {
-  padding: 7px 8px;
+.control-group input[type="number"],
+.animation-bar select {
+  padding: 6px 8px;
   border-radius: 8px;
   border: 1px solid var(--border-light);
   background: var(--surface-color);
   color: var(--text-main);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
@@ -123,7 +128,7 @@ body {
 }
 
 .clue-inputs input[type="number"] {
-  width: 58px;
+  width: 54px;
   text-align: center;
 }
 
@@ -131,29 +136,29 @@ body {
 .metrics-bar {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
   background: var(--surface-color);
   border: 1px solid var(--border-light);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 6px 8px;
   text-align: center;
 }
 
 .metric-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .metric-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-muted);
 }
 
 .metric-item strong {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-main);
 }
 
@@ -161,10 +166,10 @@ body {
   background: var(--surface-color);
   border: 1px solid var(--border-light);
   border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 0.82rem;
+  padding: 7px 10px;
+  font-size: 0.8rem;
   text-align: center;
-  min-height: 38px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -205,15 +210,14 @@ body {
   min-width: 0;
   min-height: 0;
   line-height: 1;
-  font-size: clamp(1rem, 4.4vw, 1.35rem);
+  font-size: clamp(0.95rem, 4.2vw, 1.3rem);
   font-weight: 600;
   border-right: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
   cursor: pointer;
-  transition: background-color 0.12s ease;
+  transition: background-color 0.1s ease;
 }
 
-/* Bordas em pixels inteiros (3px) evitam falhas visuais de subpixel */
 .cell[data-col="2"],
 .cell[data-col="5"] {
   border-right: 3px solid var(--border-strong);
@@ -231,7 +235,8 @@ body {
 .cell[data-row="8"] {
   border-bottom: none;
 }
-/* Distinção visual entre pistas, algoritmo e entrada manual */
+
+/* Distinção visual entre pistas, algoritmo, entrada manual e animação */
 .cell.fixed {
   background-color: var(--fixed-bg);
   color: var(--text-main);
@@ -259,6 +264,18 @@ body {
   outline-offset: -2px;
 }
 
+.cell.anim-trying {
+  background-color: var(--anim-bg) !important;
+  color: var(--anim-text) !important;
+  outline: 2px solid var(--anim-text);
+  outline-offset: -2px;
+}
+
+.cell.anim-backtrack {
+  background-color: var(--error-bg) !important;
+  color: var(--error-text) !important;
+}
+
 .cell.conflict {
   background-color: var(--error-bg) !important;
   color: var(--error-text) !important;
@@ -268,20 +285,21 @@ body {
 .legend-bar {
   display: flex;
   justify-content: center;
-  gap: 14px;
-  font-size: 0.75rem;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 
 .legend-bar span {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 3px;
   display: inline-block;
   border: 1px solid var(--border-light);
@@ -290,6 +308,7 @@ body {
 .fixed-dot { background-color: var(--fixed-bg); }
 .algo-dot  { background-color: var(--solved-text); }
 .user-dot  { background-color: var(--accent); }
+.anim-dot  { background-color: var(--anim-text); }
 
 /* Teclado virtual */
 .keypad {
@@ -299,8 +318,8 @@ body {
 }
 
 .key-btn {
-  padding: 10px 4px;
-  font-size: 1.05rem;
+  padding: 9px 4px;
+  font-size: 1rem;
   font-weight: 700;
   border: 1px solid var(--border-light);
   border-radius: 8px;
@@ -315,7 +334,7 @@ body {
 }
 
 .key-btn.erase {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--error-text);
   border-color: #fecaca;
 }
@@ -324,19 +343,30 @@ body {
 .actions-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 6px;
+}
+
+.animation-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
 }
 
 .btn {
-  padding: 10px 6px;
+  padding: 9px 6px;
   border-radius: 8px;
   border: 1px solid var(--border-light);
   background: var(--surface-color);
   color: var(--text-main);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn.primary {
@@ -349,6 +379,18 @@ body {
   background: var(--solved-text);
   color: #ffffff;
   border-color: var(--solved-text);
+}
+
+.btn.btn-anim {
+  background-color: var(--anim-bg);
+  color: var(--anim-text);
+  border-color: var(--anim-text);
+}
+
+.btn.btn-anim.running {
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  border-color: var(--error-text);
 }
 
 /* Cor do botão "Verificar Regras" no modo escuro */
