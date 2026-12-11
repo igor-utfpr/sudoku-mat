@@ -3,182 +3,376 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sudoku 9x9 • Coloração de Grafos</title>
-  <link rel="stylesheet" href="style.css?v=8" />
+  <title>Sudoku com Coloração de Grafos</title>
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Barra de Navegação Superior -->
-    <header class="top-navbar">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/>
-            <circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/>
-            <line x1="9" y1="6" x2="15" y2="6"/><line x1="6" y1="9" x2="6" y2="15"/>
-            <line x1="18" y1="9" x2="18" y2="15"/><line x1="9" y1="18" x2="15" y2="18"/>
-            <line x1="8.2" y1="8.2" x2="15.8" y2="15.8"/>
+  <div class="dashboard-shell">
+    <!-- Barra Lateral Esquerda (Desktop) / Barra Inferior (Mobile/APK) -->
+    <aside class="sidebar" aria-label="Menu principal">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+            <line x1="18" y1="18" x2="34" y2="12" stroke="#64748b" stroke-width="2"/>
+            <line x1="34" y1="12" x2="50" y2="20" stroke="#64748b" stroke-width="2"/>
+            <line x1="18" y1="18" x2="26" y2="34" stroke="#64748b" stroke-width="2"/>
+            <line x1="34" y1="12" x2="26" y2="34" stroke="#64748b" stroke-width="2"/>
+            <line x1="34" y1="12" x2="44" y2="34" stroke="#64748b" stroke-width="2"/>
+            <line x1="50" y1="20" x2="44" y2="34" stroke="#64748b" stroke-width="2"/>
+            <line x1="26" y1="34" x2="44" y2="34" stroke="#64748b" stroke-width="2"/>
+            <line x1="26" y1="34" x2="18" y2="50" stroke="#64748b" stroke-width="2"/>
+            <line x1="26" y1="34" x2="38" y2="50" stroke="#64748b" stroke-width="2"/>
+            <line x1="44" y1="34" x2="38" y2="50" stroke="#64748b" stroke-width="2"/>
+            <line x1="44" y1="34" x2="52" y2="48" stroke="#64748b" stroke-width="2"/>
+            <circle cx="18" cy="18" r="6" fill="#4ade80"/>
+            <circle cx="34" cy="12" r="5" fill="#fb7185"/>
+            <circle cx="50" cy="20" r="6" fill="#60a5fa"/>
+            <circle cx="26" cy="34" r="6.5" fill="#fb923c"/>
+            <circle cx="44" cy="34" r="5.5" fill="#38bdf8"/>
+            <circle cx="18" cy="50" r="5.5" fill="#c084fc"/>
+            <circle cx="38" cy="50" r="6" fill="#facc15"/>
+            <circle cx="52" cy="48" r="4.5" fill="#f87171"/>
           </svg>
         </div>
-        <div class="brand-info">
-          <h1>Sudoku <span class="badge-graph">G=(V,E)</span></h1>
-          <span class="brand-sub">Coloração Própria de Grafos</span>
+        <div class="sidebar-title">
+          <strong>Sudoku</strong>
+          <span>Coloração de Grafos</span>
         </div>
       </div>
 
-      <nav class="view-tabs" aria-label="Modo de visualização">
-        <button id="tab-grid" type="button" class="view-tab active">▦ Tabuleiro</button>
-        <button id="tab-graph" type="button" class="view-tab">🕸️ Grafo</button>
+      <nav class="sidebar-nav" aria-label="Seções do sistema">
+        <button type="button" class="nav-item active" data-page="play">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Jogar</span>
+        </button>
+        <button type="button" class="nav-item" data-page="about">
+          <span class="nav-icon">ℹ️</span>
+          <span class="nav-label">Sobre o Projeto</span>
+        </button>
+        <button type="button" class="nav-item" data-page="how">
+          <span class="nav-icon">❓</span>
+          <span class="nav-label">Como Funciona?</span>
+        </button>
+        <button type="button" class="nav-item" data-page="stats">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Estatísticas</span>
+        </button>
+        <button type="button" class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Configurações</span>
+        </button>
       </nav>
 
-      <div class="nav-actions">
-        <button id="btn-compare" type="button" class="nav-btn compare-trigger" title="Comparar desempenho das heurísticas">
-          📊 <span class="hide-mobile">Comparar</span>
-        </button>
-        <button id="btn-theme" type="button" class="nav-btn theme-toggle" aria-label="Alternar tema">
-          🌙 Escuro
-        </button>
+      <div class="sidebar-footer">
+        <div class="academic-cap" aria-hidden="true">🎓</div>
+        <strong>Projeto Acadêmico</strong>
+        <span>Grafos e Coloração</span>
       </div>
-    </header>
+    </aside>
 
-    <!-- Área Principal -->
-    <main class="workspace">
-      <!-- Coluna Esquerda: Tabuleiro / Grafo + Status -->
-      <section class="board-stage" aria-label="Área principal do tabuleiro">
-        <div class="board-wrapper">
-          <!-- Visão 1: Grade 9x9 -->
-          <div id="sudoku-board" class="sudoku-board" aria-label="Tabuleiro de Sudoku 9 por 9"></div>
-
-          <!-- Visão 2: Grafo G=(V,E) -->
-          <div id="graph-view" class="graph-view hidden" aria-label="Representação gráfica do grafo">
-            <svg id="graph-svg" viewBox="0 0 450 450" class="graph-svg" role="img" aria-label="Grafo de 81 vértices do Sudoku"></svg>
-            <div id="graph-inspector" class="graph-inspector">
-              Toque em um vértice para inspecionar suas 20 arestas.
-            </div>
-          </div>
+    <!-- Conteúdo Principal -->
+    <div class="main-content">
+      <!-- Cabeçalho Superior -->
+      <header class="page-header">
+        <div class="header-titles">
+          <h1>Sudoku com Coloração de Grafos</h1>
+          <p>Resolva o Sudoku e descubra a coloração própria do grafo G = (V, E)!</p>
         </div>
 
-        <div class="stage-footer">
-          <div id="status-bar" class="status-bar">
-            Configure entre 17 e 81 pistas, gere um grafo ou preencha manualmente.
+        <div class="header-badges">
+          <button id="btn-theme" type="button" class="pill-btn" aria-label="Alternar tema">
+            🌙 Escuro
+          </button>
+          <div class="user-pill">
+            <span>👤 Aluno(a)</span>
           </div>
+        </div>
+      </header>
 
-          <div id="legend-bar" class="legend-bar">
-            <span><i class="dot fixed-dot"></i> Pista inicial</span>
-            <span><i class="dot algo-dot"></i> Algoritmo</span>
-            <span><i class="dot user-dot"></i> Manual</span>
-            <span><i class="dot anim-dot"></i> Em teste</span>
+      <!-- =========================================================
+           PÁGINA 1: JOGAR (DASHBOARD PRINCIPAL)
+           ========================================================= -->
+      <section id="page-play" class="page-view active">
+        <div class="play-grid">
+          <!-- Cartão Esquerdo: Tabuleiro de Sudoku -->
+          <article class="card board-card">
+            <div class="card-header-dark">
+              <div class="card-title-group">
+                <span class="header-icon">▦</span>
+                <h2>Tabuleiro de Sudoku</h2>
+              </div>
+              <div class="header-meta">
+                <span>⏱️ Tempo: <strong id="metric-time">0.00 ms</strong></span>
+              </div>
+            </div>
+
+            <!-- Barra Rápida de Pistas (17 a 81) e Heurística -->
+            <div class="quick-toolbar">
+              <div class="toolbar-item clue-toolbar">
+                <label for="clue-count">Pistas (17–81):</label>
+                <input type="range" id="clue-slider" min="17" max="81" value="35" aria-label="Controle deslizante de pistas" />
+                <input type="number" id="clue-count" min="17" max="81" value="35" />
+              </div>
+
+              <div class="toolbar-item">
+                <select id="solver-algo" aria-label="Algoritmo de coloração">
+                  <option value="mrv" selected>Heurística: MRV</option>
+                  <option value="dsatur">Heurística: DSATUR</option>
+                  <option value="sequential">Busca Sequencial</option>
+                </select>
+              </div>
+
+              <button id="btn-new" type="button" class="mini-action-btn primary">↻ Gerar</button>
+            </div>
+
+            <!-- Grade 9x9 -->
+            <div class="board-center">
+              <div id="sudoku-board" class="sudoku-board" aria-label="Tabuleiro de Sudoku 9 por 9"></div>
+            </div>
+
+            <!-- Barra de Status -->
+            <div id="status-bar" class="status-bar">
+              Selecione uma célula vazia e escolha uma cor abaixo.
+            </div>
+
+            <!-- Teclado de 9 Símbolos (Linha única como no layout) -->
+            <div id="keypad" class="keypad-row" aria-label="Teclado de 9 cores"></div>
+
+            <!-- Botões de Ação Inferiores -->
+            <div class="board-actions">
+              <button id="btn-erase" type="button" class="action-btn neutral">✎ Apagar</button>
+              <button id="btn-clear" type="button" class="action-btn neutral">⌫ Limpar</button>
+              <button id="btn-solve" type="button" class="action-btn teal">✨ Colorir</button>
+              <button id="btn-check" type="button" class="action-btn blue">✓ Verificar</button>
+            </div>
+          </article>
+
+          <!-- Coluna Direita: Grafo da Coloração + Resumo/Controles -->
+          <div class="right-column">
+            <!-- Cartão Superior Direito: Grafo da Coloração -->
+            <article class="card graph-card">
+              <div class="card-header-dark">
+                <div class="card-title-group">
+                  <span class="header-icon">🕸️</span>
+                  <h2>Grafo da Coloração</h2>
+                </div>
+                <div class="graph-mode-switch">
+                  <button id="gmode-local" type="button" class="gmode-btn active">Local</button>
+                  <button id="gmode-full" type="button" class="gmode-btn">81 Nós</button>
+                </div>
+              </div>
+
+              <div class="graph-body">
+                <div class="graph-canvas-wrap">
+                  <svg id="graph-svg" viewBox="0 0 260 240" class="graph-svg" role="img" aria-label="Representação visual do grafo"></svg>
+                  <div id="graph-inspector" class="graph-caption">
+                    Vértice v0 • Grau d(v) = 20
+                  </div>
+                </div>
+
+                <!-- Painel Lateral Direito: Cores Utilizadas + Status -->
+                <div class="colors-sidebar">
+                  <div class="colors-box">
+                    <h3>Cores Utilizadas</h3>
+                    <ul id="colors-legend-list" class="colors-list"></ul>
+                  </div>
+
+                  <div id="graph-validity-box" class="validity-badge valid">
+                    <span class="validity-icon">✓</span>
+                    <div>
+                      <strong id="validity-title">Coloração válida!</strong>
+                      <span id="validity-sub">Cores usadas: 9 de 9</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Cartão Inferior Direito: Sobre o Projeto & Controles de Execução -->
+            <article class="card info-card">
+              <div class="info-header">
+                <span class="bulb-icon">💡</span>
+                <h3>Sobre o Projeto &amp; Métricas</h3>
+              </div>
+
+              <p class="info-text">
+                Cada célula representa um vértice de <strong>G = (V, E)</strong> (|V| = 81, grau 20). As regras garantem que vértices adjacentes não compartilhem a mesma cor.
+              </p>
+
+              <!-- Métricas em tempo real -->
+              <div class="mini-metrics-grid">
+                <div class="mini-metric">
+                  <span>Pistas / Vazios</span>
+                  <strong id="metric-vertices">35 / 46</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>Unicidade</span>
+                  <strong id="metric-uniqueness">Múltipla</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>Tentativas</span>
+                  <strong id="metric-attempts">—</strong>
+                </div>
+              </div>
+
+              <!-- Box Objetivo + Botão Animar Passo a Passo -->
+              <div class="objective-box">
+                <div class="obj-text">
+                  <strong>📊 Objetivo &amp; Visualização</strong>
+                  <span>Encontrar uma 9-coloração própria válida ou assistir à poda em tempo real:</span>
+                </div>
+                <div class="anim-controls">
+                  <button id="btn-animate" type="button" class="anim-btn">▶ Animar Passo a Passo</button>
+                  <select id="anim-speed" aria-label="Velocidade da animação">
+                    <option value="120">Lento</option>
+                    <option value="35" selected>Normal</option>
+                    <option value="5">Rápido</option>
+                  </select>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- Coluna Direita (Desktop) / Dock Inferior (Mobile) -->
-      <aside class="control-sidebar" aria-label="Painel de controles e entrada">
-        <!-- Bloco 1: Parâmetros do Grafo -->
-        <div class="panel-card config-card">
-          <div class="config-row">
-            <label class="field-group">
-              <span>Tema (9 Cores)</span>
-              <select id="symbol-model">
-                <option value="numbers">Clássico (1–9)</option>
-                <option value="elements">Elementos (🔥–🌙)</option>
-                <option value="cosmos">Sistema Solar (☀️–🔭)</option>
-                <option value="shapes">Geométrico (●–✦)</option>
-                <option value="roman">Romanos (I–IX)</option>
-                <option value="greek">Gregas (α–ι)</option>
-              </select>
-            </label>
-
-            <label class="field-group">
-              <span>Heurística</span>
-              <select id="solver-algo">
-                <option value="mrv" selected>MRV</option>
-                <option value="dsatur">DSATUR</option>
-                <option value="sequential">Sequencial</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="field-group clue-field">
-            <div class="clue-label-row">
-              <label for="clue-count">Pistas Pré-Coloridas (17–81)</label>
-            </div>
-            <div class="clue-inputs">
-              <input type="range" id="clue-slider" min="17" max="81" value="35" aria-label="Controle deslizante de pistas" />
-              <input type="number" id="clue-count" min="17" max="81" value="35" />
+      <!-- =========================================================
+           PÁGINA 2: SOBRE O PROJETO
+           ========================================================= -->
+      <section id="page-about" class="page-view hidden">
+        <article class="card full-page-card">
+          <div class="card-header-dark">
+            <div class="card-title-group">
+              <span class="header-icon">ℹ️</span>
+              <h2>Fundamentação Matemática • Matemática Discreta</h2>
             </div>
           </div>
-        </div>
-
-        <!-- Bloco 2: Telemetria do Grafo -->
-        <div class="panel-card metrics-bar" aria-label="Métricas do algoritmo">
-          <div class="metric-item">
-            <span class="metric-label">Pistas / Vazios</span>
-            <strong id="metric-vertices">35 / 46</strong>
-          </div>
-          <div class="metric-item">
-            <span class="metric-label">Unicidade</span>
-            <strong id="metric-uniqueness">—</strong>
-          </div>
-          <div class="metric-item">
-            <span class="metric-label">Tempo</span>
-            <strong id="metric-time">—</strong>
-          </div>
-          <div class="metric-item">
-            <span class="metric-label">Tentativas</span>
-            <strong id="metric-attempts">—</strong>
-          </div>
-        </div>
-
-        <!-- Bloco 3: Teclado Virtual & Ações -->
-        <div class="panel-card interaction-card">
-          <div id="keypad" class="keypad" aria-label="Teclado de símbolos"></div>
-
-          <div class="actions-cluster">
-            <button id="btn-solve" type="button" class="btn btn-hero">✨ Colorir Grafo</button>
-            <button id="btn-new" type="button" class="btn btn-secondary">↻ Gerar</button>
-            <button id="btn-check" type="button" class="btn btn-secondary">✓ Verificar</button>
-          </div>
-
-          <!-- Barra Unificada de Depuração / Animação -->
-          <div class="playback-bar" aria-label="Controles de animação passo a passo">
-            <button id="btn-animate" type="button" class="btn-play">▶ Animar</button>
-            <div class="speed-control">
-              <span class="speed-label hide-mobile">Vel.:</span>
-              <select id="anim-speed" aria-label="Velocidade da animação">
-                <option value="120">Lento</option>
-                <option value="35" selected>Normal</option>
-                <option value="5">Rápido</option>
-              </select>
+          <div class="full-page-body">
+            <div class="theory-grid">
+              <div class="theory-block">
+                <h3>1. Modelagem em Grafo G = (V, E)</h3>
+                <p>O tabuleiro 9×9 é modelado como um grafo simples não-direcionado com <strong>|V| = 81 vértices</strong>. Existe uma aresta entre dois vértices distintos sempre que pertencem à mesma linha, mesma coluna ou mesma subgrade 3×3, tornando o grafo 20-regular (<strong>d(v) = 20</strong> para todo vértice, totalizando <strong>810 arestas</strong>).</p>
+              </div>
+              <div class="theory-block">
+                <h3>2. Problema de 9-Coloração Própria</h3>
+                <p>Resolver o Sudoku equivale a atribuir uma cor c(v) ∈ {1, 2, ..., 9} a cada vértice vazio (valor 0) de modo que c(u) ≠ c(v) para toda aresta {u, v} ∈ E. O número cromático do grafo do Sudoku completo é <strong>χ(G) = 9</strong>.</p>
+              </div>
+              <div class="theory-block">
+                <h3>3. Teorema do Mínimo de 17 Pistas</h3>
+                <p>Conforme demonstrado computacionalmente por McGuire et al. (2012), <strong>17</strong> é a quantidade mínima de vértices pré-coloridos necessária para que um Sudoku 9×9 admita solução única. Tabuleiros com 16 ou menos pistas sempre possuem múltiplas colorações válidas.</p>
+              </div>
+              <div class="theory-block">
+                <h3>4. Heurísticas de Coloração</h3>
+                <p>O motor implementa busca em profundidade com retrocesso (<em>Backtracking</em>) combinada às heurísticas <strong>MRV</strong> (<em>Minimum Remaining Values</em>) e <strong>DSATUR</strong> (<em>Degree of Saturation</em>), além de uma busca <strong>Sequencial</strong> para comparação de desempenho.</p>
+              </div>
             </div>
           </div>
-        </div>
-      </aside>
-    </main>
-  </div>
+        </article>
+      </section>
 
-  <!-- Modal Flutuante de Comparação -->
-  <div id="compare-panel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Comparação de desempenho">
-    <div class="compare-modal">
-      <div class="compare-header">
-        <strong>Comparativo de Heurísticas</strong>
-        <button id="btn-close-compare" type="button" class="close-mini" aria-label="Fechar comparativo">✕</button>
-      </div>
-      <p class="compare-subtitle">Média de execuções sobre as mesmas pistas iniciais:</p>
-      <table class="compare-table">
-        <thead>
-          <tr>
-            <th>Algoritmo</th>
-            <th>Tempo</th>
-            <th>Tentativas</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="compare-tbody"></tbody>
-      </table>
+      <!-- =========================================================
+           PÁGINA 3: COMO FUNCIONA?
+           ========================================================= -->
+      <section id="page-how" class="page-view hidden">
+        <article class="card full-page-card">
+          <div class="card-header-dark">
+            <div class="card-title-group">
+              <span class="header-icon">❓</span>
+              <h2>Guia de Uso do Simulador</h2>
+            </div>
+          </div>
+          <div class="full-page-body">
+            <div class="theory-grid">
+              <div class="theory-block">
+                <h3>1. Gerar Instância (17 a 81 Pistas)</h3>
+                <p>Ajuste o controle deslizante ou digite o número de pistas iniciais (entre 17 e 81) e clique em <strong>↻ Gerar</strong>. Os vértices não preenchidos recebem internamente o valor 0.</p>
+              </div>
+              <div class="theory-block">
+                <h3>2. Preenchimento Manual e Auditoria</h3>
+                <p>Clique em qualquer célula vazia e escolha uma das 9 cores na barra inferior (ou use as teclas 1–9 do teclado). Clique em <strong>✓ Verificar</strong> para validar as adjacências e conferir a unicidade da solução.</p>
+              </div>
+              <div class="theory-block">
+                <h3>3. Coloração Automática e Animação</h3>
+                <p>Escolha a heurística desejada (MRV, DSATUR ou Sequencial) e clique em <strong>✨ Colorir</strong> para resolver instantaneamente com medição em milissegundos, ou em <strong>▶ Animar Passo a Passo</strong> para visualizar cada tentativa e retrocesso.</p>
+              </div>
+              <div class="theory-block">
+                <h3>4. Inspeção Visual do Grafo</h3>
+                <p>No cartão <strong>Grafo da Coloração</strong>, alterne entre <strong>Local</strong> (mostra o vértice selecionado e seus vizinhos diretos de linha, coluna e bloco) e <strong>81 Nós</strong> (mostra todo o grafo e as 20 arestas incidentes).</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           PÁGINA 4: ESTATÍSTICAS E COMPARATIVO
+           ========================================================= -->
+      <section id="page-stats" class="page-view hidden">
+        <article class="card full-page-card">
+          <div class="card-header-dark">
+            <div class="card-title-group">
+              <span class="header-icon">📊</span>
+              <h2>Comparativo de Algoritmos &amp; Heurísticas</h2>
+            </div>
+            <button id="btn-run-benchmark" type="button" class="mini-action-btn primary">↻ Executar Benchmark</button>
+          </div>
+          <div class="full-page-body">
+            <p class="bench-desc">
+              Comparação executada sobre exatamente as mesmas pistas iniciais do tabuleiro atual (média de até 300 execuções para precisão em milissegundos):
+            </p>
+            <table class="stats-table">
+              <thead>
+                <tr>
+                  <th>Algoritmo / Heurística</th>
+                  <th>Estratégia de Seleção</th>
+                  <th>Tempo Médio</th>
+                  <th>Tentativas</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           PÁGINA 5: CONFIGURAÇÕES
+           ========================================================= -->
+      <section id="page-settings" class="page-view hidden">
+        <article class="card full-page-card">
+          <div class="card-header-dark">
+            <div class="card-title-group">
+              <span class="header-icon">⚙️</span>
+              <h2>Configurações de Tema e Símbolos</h2>
+            </div>
+          </div>
+          <div class="full-page-body">
+            <div class="settings-grid">
+              <div class="setting-box">
+                <label for="symbol-model">Modelo Temático das 9 Cores (Bijeção)</label>
+                <p>Altera a representação visual das 9 cores sem modificar a estrutura lógica do grafo:</p>
+                <select id="symbol-model">
+                  <option value="numbers">Clássico (1 – 9)</option>
+                  <option value="elements">Elementos (🔥 – 🌙)</option>
+                  <option value="cosmos">Sistema Solar (☀️ – 🔭)</option>
+                  <option value="shapes">Geométrico (● – ✦)</option>
+                  <option value="roman">Algarismos Romanos (I – IX)</option>
+                  <option value="greek">Letras Gregas (α – ι)</option>
+                </select>
+              </div>
+
+              <div class="setting-box">
+                <label>Aparência da Interface</label>
+                <p>Alterne entre o tema acadêmico claro e o modo noturno:</p>
+                <button id="btn-theme-settings" type="button" class="action-btn blue">Alternar Modo Claro / Escuro</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
     </div>
   </div>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>
