@@ -3,27 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sudoku 9x9 - Coloração de Grafos</title>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <title>Sudoku 9x9 • Coloração de Grafos</title>
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <main class="app-container">
     <!-- Cabeçalho e Controles Superiores -->
     <header class="app-header">
       <div class="header-top">
-        <h1>Sudoku • Grafos</h1>
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">◈</span>
+          <div class="brand-text">
+            <h1>Sudoku • Grafos</h1>
+            <span class="brand-sub">9-Coloração Própria</span>
+          </div>
+        </div>
+
         <nav class="view-tabs" aria-label="Modo de visualização">
           <button id="tab-grid" type="button" class="view-tab active">▦ Grade</button>
           <button id="tab-graph" type="button" class="view-tab">🕸️ Grafo</button>
         </nav>
+
         <button id="btn-theme" type="button" class="theme-toggle" aria-label="Alternar tema">
           🌙 Escuro
         </button>
       </div>
 
-      <div class="controls-grid">
+      <div class="controls-grid card-surface">
         <label class="control-group">
-          <span>Tema (Cores)</span>
+          <span>Tema (9 Cores)</span>
           <select id="symbol-model">
             <option value="numbers">Clássico (1–9)</option>
             <option value="elements">Elementos (🔥–🌙)</option>
@@ -44,7 +52,7 @@
         </label>
 
         <div class="control-group clue-group">
-          <label for="clue-count">Pistas (17–81)</label>
+          <label for="clue-count">Pistas Iniciais (17–81)</label>
           <div class="clue-inputs">
             <input type="range" id="clue-slider" min="17" max="81" value="35" aria-label="Controle deslizante de pistas" />
             <input type="number" id="clue-count" min="17" max="81" value="35" />
@@ -79,7 +87,7 @@
     <!-- Painel Lateral (Desktop) / Inferior (Mobile) -->
     <section class="controls-dock" aria-label="Métricas, teclado e ações">
       <!-- Métricas em 4 colunas -->
-      <div class="metrics-bar" aria-label="Métricas do algoritmo">
+      <div class="metrics-bar card-surface" aria-label="Métricas do algoritmo">
         <div class="metric-item">
           <span class="metric-label">Pistas/Vazios</span>
           <strong id="metric-vertices">35 / 46</strong>
@@ -125,14 +133,14 @@
     </section>
   </main>
 
-  <!-- Modal Flutuante de Comparação (não causa rolagem na página) -->
+  <!-- Modal Flutuante de Comparação -->
   <div id="compare-panel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Comparação de desempenho">
     <div class="compare-modal">
       <div class="compare-header">
         <strong>Comparativo de Heurísticas</strong>
         <button id="btn-close-compare" type="button" class="close-mini" aria-label="Fechar comparativo">✕</button>
       </div>
-      <p class="compare-subtitle">Média de 30 execuções sobre as mesmas pistas iniciais:</p>
+      <p class="compare-subtitle">Média de execuções sobre as mesmas pistas iniciais:</p>
       <table class="compare-table">
         <thead>
           <tr>
@@ -147,6 +155,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
